@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crowd Monitoring | VIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container dashboard-container">
+        <div class="dashboard-heading">
+            <p class="eyebrow">VIT Campus Intelligence</p>
+            <h1>AI Crowd Monitoring</h1>
+            <p>Admin workspace for recorded-video analysis and campus crowd insights.</p>
+        </div>
+
+        <div class="dashboard-actions page-actions">
+            <a class="action-link" href="{{ url_for('admin_dashboard') }}">Back to Admin Dashboard</a>
+        </div>
+
+        <section class="dashboard-section">
+            <h2>Monitoring Overview</h2>
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>Videos Analysed</h3>
+                    <p class="stat-number">{{ total_analyses }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Campus Zones Registered</h3>
+                    <p class="stat-number">{{ total_zones }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>AI Processing</h3>
+                    <p class="stat-status">Not configured yet</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2>Video Analysis</h2>
+            <p>Upload one or more recorded campus videos and assign a separate campus region, event and recording time to each video.</p>
+            <div class="notice-panel">
+                <strong>Next implementation step</strong>
+                <p>The secure upload form and YOLO/OpenCV processing pipeline will be added next. Original videos will be temporary processing files and will be deleted after processing.</p>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2>Campus Analytics</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>People Detection</h3>
+                    <p>Person counts and detection confidence from each analysed video.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Crowd Density</h3>
+                    <p>Low, Moderate, High and Critical crowd-level classification.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Heatmaps & Hotspots</h3>
+                    <p>Visualise recurring crowd concentration and possible congestion areas.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Movement Analysis</h3>
+                    <p>Review movement and accumulation patterns where footage supports it.</p>
+                </div>
+            </div>
+            <p class="small-note">People detected in separate or overlapping camera views must not be interpreted as unique campus visitors. Physical density per square metre requires calibrated region-area information.</p>
+        </section>
+
+        <section class="dashboard-section">
+            <h2>Reports</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>Individual Video Report</h3>
+                    <p>Results and observations for one analysed video.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Region Report</h3>
+                    <p>Combined results for videos assigned to one campus region.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Daily Consolidated Report</h3>
+                    <p>Campus-wide summary with location-wise and time-wise comparisons.</p>
+                </div>
+            </div>
+            <p class="small-note">PDF generation, filters and graphs will be connected after the video-analysis pipeline is implemented.</p>
+        </section>
+
+        <section class="dashboard-section">
+            <h2>Recent Analysis History</h2>
+
+            {% if recent_analyses %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Video</th>
+                                <th>Region</th>
+                                <th>Recorded At</th>
+                                <th>People Detected</th>
+                                <th>Crowd Level</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recent_analyses %}
+                            <tr>
+                                <td>{{ item.video_label }}</td>
+                                <td>{{ item.zone_code }}</td>
+                                <td>{{ item.recorded_at or 'Not provided' }}</td>
+                                <td>{{ item.people_detected }}</td>
+                                <td>{{ item.crowd_level }}</td>
+                                <td>{{ item.status }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No video analyses yet. This history will populate after the upload and analysis feature is added.</p>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>

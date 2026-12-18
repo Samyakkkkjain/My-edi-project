@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Event</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Create New Event</h1>
+        <p>Enter the details of your college event.</p>
+
+        <form action="{{ url_for('create_event') }}" method="POST">
+
+            <label>Event ID</label>
+            <input type="text" name="event_id" placeholder="Example: VIT001" required>
+
+            <label>Event Name</label>
+            <input type="text" name="event_name" placeholder="Enter event name" required>
+
+            <label>Description</label>
+            <textarea name="description" placeholder="Enter event description"></textarea>
+
+            <label>Event Date</label>
+            <input type="date" name="event_date">
+
+            <label>Registration Deadline</label>
+            <input type="date" name="registration_deadline">
+
+            <label>Maximum Student Capacity</label>
+            <input type="number" name="capacity" min="1" placeholder="Example: 100">
+
+            <button type="submit">Create Event</button>
+
+        </form>
+
+        <p><a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a></p>
+    </div>
+
+</body>
+</html>

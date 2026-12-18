@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 1 Consent &amp; Face Enrolment | VIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .p1-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+        .p1-field label { display: block; font-size: 0.85rem; font-weight: 700; color: #0b2545; margin-bottom: 5px; }
+        .p1-field input, .p1-field select {
+            width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 0.92rem; box-sizing: border-box;
+        }
+        .p1-alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; }
+        .p1-ok { background: #dcfce7; color: #166534; border-left: 4px solid #16a34a; }
+        .p1-err { background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; }
+        .p1-btn { padding: 10px 18px; border: 0; border-radius: 9px; background: #1d4e89; color: #fff; font-weight: 700; cursor: pointer; }
+        .p1-btn:hover { background: #0b2545; }
+        .p1-btn-danger { padding: 7px 12px; border: 1px solid #fecaca; border-radius: 7px; background: #fef2f2; color: #991b1b; font-weight: 700; cursor: pointer; }
+        .p1-badge-active { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+        .p1-badge-withdrawn { background: #fee2e2; color: #991b1b; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+        .webcam-box { margin-top: 12px; padding: 12px; border: 1px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div class="container dashboard-container">
+        <div class="dashboard-heading">
+            <p class="eyebrow">EDI Phase 1 — Privacy by Design (Section 20)</p>
+            <h1>Consent-Based Volunteer Enrolment</h1>
+            <p>Enrol adult volunteers with informed written consent. Encrypted 128-D SFace embeddings are stored in a separate protected table linked only by <code>Person_ID</code>.</p>
+        </div>
+
+        <div class="dashboard-actions page-actions">
+            <a class="action-link" href="{{ url_for('phase1_bp.phase1_dashboard') }}">Back to Phase 1 Surveillance</a>
+            <a class="action-link" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+        </div>
+
+        {% if message %}<div class="p1-alert p1-ok">{{ message }}</div>{% endif %}
+        {% if error %}<div class="p1-alert p1-err">{{ error }}</div>{% endif %}
+
+        <section class="dashboard-section">
+            <div class="notice-panel">
+                <strong>Informed Consent Notice ({{ notice_version }})</strong>
+                <p>
+                    <strong>Purpose:</strong> {{ consent_purpose }}.<br>
+                    <strong>Data Stored:</strong> Only encrypted mathematical face embeddings linked by Person ID (never shared with third parties).<br>
+                    <strong>Non-Biometric Alternative:</strong> {{ non_biometric_alt }} is always available with zero penalty (<a href="{{ url_for('index') }}">Student QR Portal</a>).<br>
+                    <strong>Withdrawal:</strong> You may withdraw consent anytime below; all stored embeddings are deleted immediately.
+                </p>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2>1. Enrol Authorized Person / Adult Volunteer</h2>
+            <form method="POST" action="{{ url_for('phase1_bp.phase1_enrolment') }}" enctype="multipart/form-data">
+                <div class="p1-grid">
+                    <div class="p1-field">
+                        <label for="personId">Person ID / PRN</label>
+                        <input id="personId" type="text" name="person_id" placeholder="e.g. 12612057" required>
+                    </div>
+                    <div class="p1-field">
+                        <label for="fullName">Full Name</label>
+                        <input id="fullName" type="text" name="full_name" placeholder="e.g. Samyak Pophali" required>
+                    </div>
+                    <div class="p1-field">
+                        <label for="role">Role</label>
+                        <select id="role" name="role">
+                            <option value="Volunteer">Volunteer (Student)</option>
+                            <option value="Student">Student</option>
+                            <option value="Faculty">Faculty</option>
+                            <option value="Staff">Authorized Staff</option>
+                        </select>
+                    </div>
+                    <div class="p1-field">
+                        <label for="photos">Reference Face Photos (1–5 clear photos)</label>
+                        <input id="photos" type="file" name="photos" accept="image/*" multiple>
+                    </div>
+                </div>
+
+                <div class="webcam-box">
+                    <strong>Or Capture Live Photo Using Browser Webcam:</strong>
+                    <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <button type="button" class="action-link" onclick="startBrowserCam()">Open Browser Webcam</button>
+                        <button type="button" class="action-link" onclick="captureSnap()">Capture Snapshot</button>
+                        <span id="snapStatus" style="font-size:0.85rem; color:#475569;">No webcam snapshot captured yet.</span>
+                    </div>
+                    <video id="enrollVideo" width="320" height="240" autoplay playsinline style="display:none; margin-top:10px; border-radius:8px; border:1px solid #cbd5e1;"></video>
+                    <canvas id="enrollCanvas" width="320" height="240" style="display:none; margin-top:10px; border-radius:8px; border:1px solid #16a34a;"></canvas>
+                    <input type="hidden" id="webcamSnapshotInput" name="webcam_snapshot">
+                </div>
+
+                <div style="margin-top: 14px;">
+                    <label style="display:block; margin-bottom:6px; font-weight:600;">
+                        <input type="checkbox" name="is_adult_confirmed" value="1" required>
+                        I confirm this person is an adult (18+) participating voluntarily.
+                    </label>
+                    <label style="display:block; margin-bottom:12px; font-weight:600;">
+                        <input type="checkbox" name="consent_given" value="1" required>
+                        Written informed consent has been obtained ({{ notice_version }}) and the non-biometric QR alternative was explained.
+                    </label>
+                    <button type="submit" class="p1-btn">Save Consent &amp; Encrypt Face Embeddings</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="dashboard-section">
+            <h2>2. Enrolled Identities &amp; Consent Management</h2>
+            {% if persons %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Person ID</th>
+                                <th>Name &amp; Role</th>
+                                <th>Encrypted Embeddings</th>
+                                <th>Consent Status</th>
+                                <th>Given / Withdrawn At</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in persons %}
+                            <tr>
+                                <td><strong>{{ p.person_id }}</strong></td>
+                                <td>{{ p.full_name }} <div style="font-size:0.8rem; color:#475569;">{{ p.role }}</div></td>
+                                <td>{{ p.sample_count }} sample(s)</td>
+                                <td>
+                                    {% if p.status == 'Active' and p.consent_given == 1 and not p.withdrawn_at %}
+                                        <span class="p1-badge-active">Active Consent</span>
+                                    {% else %}
+                                        <span class="p1-badge-withdrawn">Withdrawn</span>
+                                    {% endif %}
+                                </td>
+                                <td style="font-size:0.84rem;">
+                                    Given: {{ p.given_at or '-' }}<br>
+                                    {% if p.withdrawn_at %}Withdrawn: {{ p.withdrawn_at }}{% endif %}
+                                </td>
+                                <td>
+                                    {% if p.status == 'Active' %}
+                                        <form method="POST" action="{{ url_for('phase1_bp.withdraw_person_consent', person_id=p.person_id) }}" onsubmit="return confirm('Withdraw consent and immediately delete all face embeddings for {{ p.full_name }}?');">
+                                            <button type="submit" class="p1-btn-danger">Withdraw Consent &amp; Delete Embeddings</button>
+                                        </form>
+                                    {% else %}
+                                        <span style="font-size:0.82rem; color:#64748b;">Embeddings deleted</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No consented persons enrolled yet. Add your first volunteer above.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <script>
+        let camStream = null;
+        async function startBrowserCam() {
+            const vid = document.getElementById("enrollVideo");
+            try {
+                camStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                vid.srcObject = camStream;
+                vid.style.display = "inline-block";
+                document.getElementById("snapStatus").textContent = "Webcam ready — click Capture Snapshot.";
+            } catch (err) {
+                document.getElementById("snapStatus").textContent = "Camera unavailable: " + err.message;
+            }
+        }
+        function captureSnap() {
+            const vid = document.getElementById("enrollVideo");
+            const canvas = document.getElementById("enrollCanvas");
+            if (!camStream) {
+                alert("Click Open Browser Webcam first.");
+                return;
+            }
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+            canvas.style.display = "inline-block";
+            document.getElementById("webcamSnapshotInput").value = canvas.toDataURL("image/jpeg", 0.92);
+            document.getElementById("snapStatus").textContent = "Snapshot captured and ready to enrol.";
+        }
+    </script>
+</body>
+</html>

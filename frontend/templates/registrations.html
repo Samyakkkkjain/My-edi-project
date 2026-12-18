@@ -1,0 +1,61 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registrations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Student Registrations</h1>
+        <p>List of successfully registered students.</p>
+    </header>
+
+    <main>
+
+        {% if students %}
+
+        <h2>Total Registrations: {{ students|length }}</h2>
+
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>ID</th>
+                <th>Student Name</th>
+                <th>PRN</th>
+                <th>Email</th>
+                <th>Event ID</th>
+            </tr>
+
+            {% for student in students %}
+            <tr>
+                <td>{{ student['id'] }}</td>
+                <td>{{ student['name'] }}</td>
+                <td>{{ student['prn'] }}</td>
+                <td>{{ student['email'] }}</td>
+                <td>{{ student['event_id'] }}</td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+        {% else %}
+
+        <h2>No registrations yet.</h2>
+        <p>Registered students will appear here.</p>
+
+        {% endif %}
+
+        <br>
+        <a href="/">Back to Registration</a>
+        <br><br>
+        <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+
+
+    </main>
+
+</body>
+</html>

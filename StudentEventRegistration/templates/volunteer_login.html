@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <main class="page">
+
+        <section class="intro">
+            <p class="eyebrow">VIT Event Management</p>
+            <h1>Volunteer Login</h1>
+            <p class="lead">Sign in to scan student QR tickets and mark attendance.</p>
+        </section>
+
+        <section class="form-card">
+
+            <h2>Volunteer Access</h2>
+
+            <form action="{{ url_for('volunteer_login') }}" method="POST">
+
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter volunteer username"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter volunteer password"
+                        required
+                    >
+                </div>
+
+                <button type="submit">Login</button>
+
+            </form>
+
+            {% if error %}
+                <p style="color: red;">{{ error }}</p>
+            {% endif %}
+
+        </section>
+
+        <p style="text-align:center;">
+            <a href="{{ url_for('index') }}">Back to Home</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

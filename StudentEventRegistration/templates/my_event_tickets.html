@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Event Tickets</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <main class="page">
+
+        <section class="intro">
+            <p class="eyebrow">Student Portal</p>
+            <h1>My Registrations</h1>
+            <p class="lead">
+                View all your registered events and individual QR tickets.
+            </p>
+        </section>
+
+        {% if registrations %}
+
+            {% for registration in registrations %}
+
+                <section class="form-card" style="margin-bottom: 20px;">
+
+                    <h2>{{ registration['event_name'] or registration['event_id'] }}</h2>
+
+                    <p><strong>Student:</strong> {{ registration['name'] }}</p>
+
+                    <p><strong>Event ID:</strong> {{ registration['event_id'] }}</p>
+
+                    <p>
+                        <strong>Event Date:</strong>
+                        {{ registration['event_date'] or 'Not announced' }}
+                    </p>
+
+                    {% if registration['checked_in'] %}
+
+                        <p style="color: green; font-weight: bold;">
+                            Attendance Marked
+                        </p>
+
+                        {% if registration['checked_in_at'] %}
+                            <p>Checked in at: {{ registration['checked_in_at'] }}</p>
+                        {% endif %}
+
+                    {% else %}
+
+                        <a href="{{ url_for('ticket', qr_token=registration['qr_token']) }}">
+                            <button type="button">View QR Ticket</button>
+                        </a>
+
+                    {% endif %}
+
+                </section>
+
+            {% endfor %}
+
+        {% else %}
+
+            <section class="form-card">
+                <h2>No Registrations Found</h2>
+                <p>You have not registered for any events yet.</p>
+            </section>
+
+        {% endif %}
+
+        <p style="text-align: center;">
+            <a href="{{ url_for('index') }}">Back to Registration</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer QR Scanner | VIT</title>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #172554;
+        }
+
+        .instructions {
+            color: #555;
+            font-size: 14px;
+        }
+
+        /* Attendance Dashboard */
+
+        .attendance-dashboard {
+            background: #ffffff;
+            padding: 22px;
+            margin: 25px auto;
+            border-radius: 12px;
+            text-align: left;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .attendance-dashboard h2 {
+            color: #172554;
+            margin-bottom: 20px;
+        }
+
+        .attendance-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #f3f6fb;
+            padding: 18px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .stat-card h3 {
+            font-size: 30px;
+            color: #1769aa;
+            margin: 0;
+        }
+
+        .stat-card p {
+            margin: 8px 0 0;
+            color: #555;
+        }
+
+        .event-attendance {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .event-attendance h4 {
+            margin: 5px 0;
+            color: #172554;
+        }
+
+        .event-attendance p {
+            color: #555;
+            margin: 8px 0;
+        }
+
+        .event-attendance progress {
+            width: 100%;
+            height: 14px;
+            accent-color: #16a34a;
+        }
+
+        .refresh-info {
+            font-size: 12px;
+            color: #777;
+            text-align: right;
+        }
+
+        /* QR Scanner */
+
+        #reader {
+            width: 100%;
+            max-width: 500px;
+            margin: 25px auto;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .success {
+            display: block !important;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            display: block !important;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .logout {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #dc2626;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 600px) {
+            .attendance-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Volunteer QR Scanner</h1>
+
+    <p class="instructions">
+        Scan the student's event ticket QR code to mark attendance.
+    </p>
+
+    <!-- Attendance Dashboard -->
+
+    <div class="attendance-dashboard">
+
+        <h2>Attendance Dashboard</h2>
+
+        <div class="attendance-stats">
+
+            <div class="stat-card">
+                <h3 id="totalRegistered">{{ total_registered }}</h3>
+                <p>Total Registered</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="totalScanned">{{ total_scanned }}</h3>
+                <p>Students Scanned</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="remaining">{{ remaining }}</h3>
+                <p>Remaining</p>
+            </div>
+
+        </div>
+
+        <h3>Event-wise Attendance</h3>
+
+        <div id="eventStats">
+
+            {% for event in event_stats %}
+
+                <div class="event-attendance">
+
+                    <h4>{{ event.event_name }}</h4>
+
+                    <p>
+                        <span>{{ event.total_scanned }}</span>
+                        /
+                        <span>{{ event.total_registered }}</span>
+                        students scanned
+                    </p>
+
+                    <progress
+                        value="{{ event.total_scanned }}"
+                        max="{{ event.total_registered }}">
+                    </progress>
+
+                </div>
+
+            {% else %}
+
+                <p>No student registrations yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+        <p class="refresh-info">
+            Attendance refreshes automatically every 10 seconds.
+        </p>
+
+    </div>
+
+    <!-- QR Scanner -->
+
+    <h2>Scan Student QR Ticket</h2>
+
+    <div id="reader"></div>
+
+    <div id="result"></div>
+
+    <a href="{{ url_for('volunteer_logout') }}" class="logout">
+        Logout
+    </a>
+
+</div>
+
+<script>
+
+    const resultBox = document.getElementById("result");
+
+    let scanner;
+    let processing = false;
+
+    function showResult(message, type) {
+        resultBox.textContent = message;
+        resultBox.className = type;
+    }
+
+    // Refresh attendance dashboard
+
+    async function refreshAttendance() {
+
+        try {
+
+            const response = await fetch(
+                "{{ url_for('attendance_report') }}"
+            );
+
+            if (!response.ok) {
+                return;
+            }
+
+            const data = await response.json();
+
+            if (data.status !== "success") {
+                return;
+            }
+
+            document.getElementById("totalRegistered").textContent =
+                data.total_registered;
+
+            document.getElementById("totalScanned").textContent =
+                data.total_scanned;
+
+            document.getElementById("remaining").textContent =
+                data.remaining;
+
+            const eventContainer =
+                document.getElementById("eventStats");
+
+            eventContainer.innerHTML = "";
+
+            if (data.events.length === 0) {
+
+                eventContainer.textContent =
+                    "No student registrations yet.";
+
+                return;
+            }
+
+            data.events.forEach(event => {
+
+                const eventDiv = document.createElement("div");
+                eventDiv.className = "event-attendance";
+
+                const heading = document.createElement("h4");
+                heading.textContent = event.event_name;
+
+                const paragraph = document.createElement("p");
+                paragraph.textContent =
+                    event.total_scanned + " / " +
+                    event.total_registered +
+                    " students scanned";
+
+                const progress = document.createElement("progress");
+                progress.max = event.total_registered;
+                progress.value = event.total_scanned;
+
+                eventDiv.appendChild(heading);
+                eventDiv.appendChild(paragraph);
+                eventDiv.appendChild(progress);
+
+                eventContainer.appendChild(eventDiv);
+
+            });
+
+        } catch (error) {
+            console.error("Attendance refresh error:", error);
+        }
+    }
+
+    // Process scanned QR code
+
+    async function processQRCode(decodedText) {
+
+        if (processing) return;
+
+        processing = true;
+
+        try {
+
+            const response = await fetch(
+                "{{ url_for('scan_ticket') }}",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        token: decodedText
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (data.status === "success") {
+
+                showResult(
+                    "Attendance Marked Successfully!",
+                    "success"
+                );
+
+                // Update dashboard immediately
+                await refreshAttendance();
+
+            } else {
+
+                showResult(data.message, "error");
+
+            }
+
+        } catch (error) {
+
+            showResult(
+                "Unable to contact the server. Please try again.",
+                "error"
+            );
+
+        }
+
+        setTimeout(() => {
+            processing = false;
+        }, 2500);
+    }
+
+    // Start QR scanner
+
+    function startScanner() {
+
+        scanner = new Html5QrcodeScanner(
+            "reader",
+            {
+                fps: 10,
+                qrbox: {
+                    width: 250,
+                    height: 250
+                }
+            },
+            false
+        );
+
+        scanner.render(
+            processQRCode,
+            () => {}
+        );
+    }
+
+    // Initial dashboard refresh
+    refreshAttendance();
+
+    // Refresh dashboard every 10 seconds
+    setInterval(refreshAttendance, 10000);
+
+    // Start camera
+    startScanner();
+
+</script>
+
+</body>
+</html>

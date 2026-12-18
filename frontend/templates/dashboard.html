@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIT Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container dashboard-container">
+        <div class="dashboard-heading">
+            <p class="eyebrow">VIT Administration</p>
+            <h1>VIT Admin Dashboard</h1>
+            <p>Student Event Registration Management</p>
+        </div>
+
+        <section class="dashboard-section">
+            <h2>Dashboard Overview</h2>
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>Total Students</h3>
+                    <p class="stat-number">{{ total_students }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Events</h3>
+                    <p class="stat-number">{{ total_events }}</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2>Event Management</h2>
+            <p>Create new college events and manage registrations.</p>
+            <div class="dashboard-actions">
+                <a class="action-link" href="{{ url_for('create_event') }}">+ Create New Event</a>
+                <a class="action-link" href="{{ url_for('manage_events') }}">Manage Events</a>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2>Student Registrations</h2>
+            <p>View and manage students registered for college events.</p>
+            <div class="dashboard-actions">
+                <a class="action-link" href="{{ url_for('registrations') }}">View Registered Students</a>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2>Attendance Management</h2>
+            <p>Monitor event attendance and check-in records.</p>
+            <div class="dashboard-actions">
+                <a class="action-link" href="{{ url_for('attendance_report') }}">View Attendance Report</a>
+            </div>
+        </section>
+
+        <section class="dashboard-section crowd-feature-section">
+            <div class="crowd-feature-heading">
+                <div>
+                    <p class="eyebrow">New AI Module</p>
+                    <h2>AI Crowd Monitoring</h2>
+                    <p>Analyse recorded campus videos, review crowd levels, identify possible congestion hotspots and prepare reports.</p>
+                </div>
+                <span class="access-label">Admin only</span>
+            </div>
+            <div class="crowd-feature-points">
+                <span>Video analysis</span>
+                <span>Campus region tracking</span>
+                <span>Heatmaps and analytics</span>
+                <span>PDF reports</span>
+            </div>
+            <div class="dashboard-actions">
+                <a class="action-link action-link-primary" href="{{ url_for('crowd_dashboard') }}">Open AI Crowd Monitoring</a>
+                <a class="action-link" href="{{ url_for('phase1_bp.phase1_dashboard') }}">Open Phase 1 Security &amp; Face Attendance</a>
+                <a class="action-link" href="{{ url_for('phase1_bp.phase1_enrolment') }}">Consent &amp; Face Enrolment</a>
+            </div>
+        </section>
+
+        <div class="dashboard-footer">
+            <a href="{{ url_for('admin_logout') }}">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

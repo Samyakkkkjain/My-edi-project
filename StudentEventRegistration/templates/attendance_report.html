@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIT Admin Attendance Report</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .report-card {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .report-card h1 {
+            margin: 5px 0;
+            color: #1d4ed8;
+        }
+
+        .report-card.present {
+            background: #dcfce7;
+        }
+
+        .report-card.present h1 {
+            color: #15803d;
+        }
+
+        .report-card.absent {
+            background: #fee2e2;
+        }
+
+        .report-card.absent h1 {
+            color: #b91c1c;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        .present-text {
+            color: green;
+            font-weight: bold;
+        }
+
+        .absent-text {
+            color: red;
+            font-weight: bold;
+        }
+
+        .filter-form {
+            margin: 20px 0;
+        }
+
+        .filter-form select,
+        .filter-form button {
+            padding: 10px;
+            margin: 5px;
+        }
+
+        @media (max-width: 650px) {
+            .report-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Admin Attendance Report</h1>
+    <p>VIT Student Event Registration System</p>
+
+    <hr>
+
+    <a href="{{ url_for('admin_dashboard') }}">
+        <button type="button">Back to Admin Dashboard</button>
+    </a>
+
+    <hr>
+
+    <h2>Attendance Overview</h2>
+
+    <div class="report-stats">
+
+        <div class="report-card">
+            <h2>Total Registered</h2>
+            <h1>{{ total_registered }}</h1>
+        </div>
+
+        <div class="report-card present">
+            <h2>Present</h2>
+            <h1>{{ total_present }}</h1>
+        </div>
+
+        <div class="report-card absent">
+            <h2>Absent</h2>
+            <h1>{{ total_absent }}</h1>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <h2>Filter by Event</h2>
+
+    <form class="filter-form"
+          method="GET"
+          action="{{ url_for('attendance_report') }}">
+
+        <select name="event_id">
+
+            <option value="">All Events</option>
+
+            {% for event in events %}
+
+                <option value="{{ event.event_id }}"
+                    {% if selected_event == event.event_id %}selected{% endif %}>
+                    {{ event.event_name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">Apply Filter</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Student Attendance Details</h2>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>PRN</th>
+                    <th>Email</th>
+                    <th>Event</th>
+                    <th>Status</th>
+                    <th>Check-in Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for student in students %}
+
+                    <tr>
+                        <td>{{ student.name }}</td>
+                        <td>{{ student.prn }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.event_name }}</td>
+
+                        <td>
+                            {% if student.checked_in == 1 %}
+                                <span class="present-text">Present</span>
+                            {% else %}
+                                <span class="absent-text">Absent</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ student.checked_in_at or "—" }}
+                        </td>
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="6">No student registrations found.</td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

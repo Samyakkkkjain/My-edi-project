@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Ticket</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .ticket {
+            max-width: 430px;
+            margin: 30px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 4px 18px rgba(0,0,0,.08);
+        }
+
+        h1 {
+            color: #172554;
+            margin-top: 0;
+        }
+
+        .details {
+            text-align: left;
+            line-height: 1.8;
+            margin: 20px 0;
+        }
+
+        .qr {
+            width: 240px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .note {
+            color: #555;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="ticket">
+
+        <h1>Event Registration Ticket</h1>
+
+        <p>Your registration is confirmed.</p>
+
+        <div class="details">
+
+            <strong>Student:</strong>
+            {{ registration["name"] }}
+            <br>
+
+            <strong>Event:</strong>
+            {{ registration["event_name"] or registration["event_id"] }}
+            <br>
+
+            {% if registration["event_date"] %}
+
+                <strong>Event date:</strong>
+                {{ registration["event_date"] }}
+                <br>
+
+            {% endif %}
+
+        </div>
+
+        {% if registration["checked_in"] %}
+
+            <div class="status">
+
+                Attendance already marked.
+
+                {% if registration["checked_in_at"] %}
+
+                    <br>
+                    Check-in time:
+                    {{ registration["checked_in_at"] }}
+
+                {% endif %}
+
+            </div>
+
+        {% else %}
+
+            {% if qr_image %}
+
+                <img
+                    class="qr"
+                    src="data:image/png;base64,{{ qr_image }}"
+                    alt="Your event QR code"
+                >
+
+                <p class="note">
+                    Show this QR code to the event volunteer at the entrance.
+                </p>
+
+            {% endif %}
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crowd Monitoring | VIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .cm-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 18px;
+            margin-top: 14px;
+        }
+        .cm-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .cm-field label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #0b2545;
+            margin-bottom: 5px;
+        }
+        .cm-field input[type="text"],
+        .cm-field input[type="date"],
+        .cm-field input[type="datetime-local"],
+        .cm-field input[type="file"],
+        .cm-field select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 0.92rem;
+            background: #fff;
+            box-sizing: border-box;
+        }
+        .cm-checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.88rem;
+            color: #1e293b;
+        }
+        .cm-alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        .cm-alert-ok {
+            background: #dcfce7;
+            color: #166534;
+            border-left: 4px solid #16a34a;
+        }
+        .cm-alert-err {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #dc2626;
+        }
+        .cm-chart-card {
+            background: #ffffff;
+            border: 1px solid #dce6f2;
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 2px 8px rgba(11, 37, 69, 0.05);
+        }
+        .cm-chart-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+        }
+        #liveFeedContainer:fullscreen {
+            box-sizing: border-box;
+            width: 100vw;
+            height: 100vh;
+            padding: 16px;
+            background: #07111f;
+            border: 0;
+            border-radius: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        #liveFeedContainer:fullscreen img {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            height: 0;
+            object-fit: contain;
+        }
+        .cm-badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .cm-badge-Low { background: #dcfce7; color: #166534; }
+        .cm-badge-Moderate { background: #dbeafe; color: #1e40af; }
+        .cm-badge-High { background: #ffedd5; color: #9a3412; }
+        .cm-badge-Critical { background: #fee2e2; color: #991b1b; }
+        .cm-btn-sm {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: 1px solid #c5d8ea;
+            background: #eaf3fa;
+            color: #0b2545;
+            cursor: pointer;
+            margin: 2px 0;
+        }
+        .cm-btn-sm:hover { background: #d6e8f6; }
+        .cm-btn-danger {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+        .cm-btn-danger:hover { background: #fee2e2; }
+        .cm-btn-primary {
+            padding: 11px 20px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #2f6fad, #1d4e89);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.94rem;
+            cursor: pointer;
+        }
+        .cm-btn-primary:hover { background: #0b2545; }
+        .cm-btn-primary:disabled { opacity: 0.65; cursor: wait; }
+        .cm-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 24, 46, 0.72);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .cm-modal.open { display: flex; }
+        .cm-modal-box {
+            background: #fff;
+            border-radius: 14px;
+            max-width: 860px;
+            width: 100%;
+            padding: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+        .cm-modal-box img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+        .cm-submeta {
+            font-size: 0.8rem;
+            color: #475569;
+            margin-top: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container dashboard-container">
+        <div class="dashboard-heading">
+            <p class="eyebrow">VIT Campus Intelligence (YOLO Powered)</p>
+            <h1>AI Crowd Monitoring & Analytics</h1>
+            <p>Upload recorded campus videos by building & region, analyse crowd density & movement with YOLO, compare locations, and export PDF reports.</p>
+        </div>
+
+        <div class="dashboard-actions page-actions">
+            <a class="action-link" href="{{ url_for('admin_dashboard') }}">Back to Admin Dashboard</a>
+            <a class="action-link action-link-primary" href="{{ url_for('fest_bp.fest_tracking_dashboard') }}">Fest Registered vs. Unregistered Entry</a>
+            <a class="action-link" href="{{ url_for('phase1_bp.phase1_dashboard') }}">Phase 1 Security &amp; Face Attendance</a>
+            <a class="action-link action-link-primary" href="{{ url_for('crowd_bp.download_daily_pdf') }}{% if query_str %}?{{ query_str }}{% endif %}">
+                Download Complete Day PDF Report
+            </a>
+        </div>
+
+        {% if message %}
+            <div class="cm-alert cm-alert-ok">{{ message }}</div>
+        {% endif %}
+        {% if error %}
+            <div class="cm-alert cm-alert-err">{{ error }}</div>
+        {% endif %}
+
+        <!-- 0. LIVE HARDWARE CAMERA STREAM (FACE RECOGNITION + UNIQUE CROWD COUNT + HIGH-QUALITY HEATMAP) -->
+        <section class="dashboard-section" style="border: 1px solid #bfdbfe; background: #f8fbff; padding: 18px; border-radius: 12px;">
+            <h2>0. Live Hardware Camera — Face Recognition, Unique Crowd Count &amp; Heatmap</h2>
+            <p>Connect a laptop/USB webcam (<code>0</code> or <code>1</code>) or smartphone IP Webcam (<code>http://&lt;phone-ip&gt;:8080/video</code>). Recognizes <strong>Registered (Green)</strong> vs. <strong>Unregistered (Red)</strong>, counts each repeat person <strong>once only</strong>, saves unregistered snapshots, and generates a <strong>high-quality heatmap</strong> on Stop.</p>
+
+            {% if live_status.running and live_status.mode == 'phase1' %}
+                <div class="cm-grid-2" style="align-items: start;">
+                    <div class="cm-chart-card" id="liveFeedContainer" style="position:relative;">
+                        <button type="button" class="cm-btn-primary" onclick="document.getElementById('liveFeedContainer').requestFullscreen()" style="margin-bottom:10px;">View Full Screen</button>
+                        <img src="{{ url_for('crowd_bp.live_crowd_feed') }}" alt="Live Face Recognition & Crowd Stream">
+                    </div>
+                    <div>
+                        <p><strong>Zone:</strong> [{{ live_status.zone_code }}] {{ live_status.zone_name }} | <strong>Session:</strong> {{ live_status.session_name }}</p>
+                        <p><strong>Unique Crowd Count (No Repeat Counting):</strong> <span id="liveUniqueTotal" style="font-size:1.35rem; font-weight:800; color:#1d4e89;">{{ live_status.unique_total }}</span></p>
+                        <p>
+                            <strong>Registered (Unique):</strong> <span id="liveUniqueReg" style="font-weight:800; color:#16a34a;">{{ live_status.unique_registered }}</span> |
+                            <strong>Unregistered (Unique):</strong> <span id="liveUniqueUnreg" style="font-weight:800; color:#dc2626;">{{ live_status.unique_unregistered }}</span>
+                        </p>
+                        <p><strong>Current in Frame:</strong> <span id="liveFacePeople">{{ live_status.person_count }}</span> | <strong>Peak:</strong> <span id="liveFacePeak">{{ live_status.max_count }}</span> (<span id="liveFaceLevel">{{ live_status.crowd_level }}</span>)</p>
+                        <p><strong>Unregistered Snapshots Saved:</strong> <span id="liveFaceAlerts" style="font-weight:800; color:#dc2626;">{{ live_status.alerts_raised }}</span> | <strong>Attendance Marked:</strong> <span id="liveFaceAtt" style="font-weight:800; color:#16a34a;">{{ live_status.attendance_marked }}</span></p>
+                        <p><strong>Frames Analysed:</strong> <span id="liveFaceFrames">{{ live_status.frames_analysed }}</span></p>
+                        <div class="dashboard-actions" style="margin-top: 14px;">
+                            <form method="POST" action="{{ url_for('crowd_bp.stop_live_crowd') }}">
+                                <button type="submit" class="cm-btn-primary" style="background: #dc2626;">
+                                    Stop Camera &amp; Save High-Quality Heatmap / Report
+                                </button>
+                            </form>
+                            <a class="action-link" href="{{ url_for('phase1_bp.phase1_dashboard') }}">View Saved Unregistered Snapshots &amp; Attendance</a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <form method="POST" action="{{ url_for('crowd_bp.start_live_crowd') }}">
+                    <div class="cm-form-grid">
+                        <div class="cm-field">
+                            <label for="liveCameraSource">Camera Source (0, 1, or IP Stream URL)</label>
+                            <input id="liveCameraSource" type="text" name="camera_source" value="" placeholder="http://192.168.x.x:8080/video (or 0 for laptop cam)" required>
+                            <div class="cm-submeta">
+                                Quick select:
+                                <a href="#" onclick="document.getElementById('liveCameraSource').value='0'; return false;">Laptop Cam (0)</a> |
+                                <a href="#" onclick="document.getElementById('liveCameraSource').value='1'; return false;">USB Cam (1)</a>
+                            </div>
+                        </div>
+                        <div class="cm-field">
+                            <label for="liveZoneSelect">Campus Region</label>
+                            <select id="liveZoneSelect" name="zone_code" required>
+                                {% for z in options.zones %}
+                                    <option value="{{ z.zone_code }}" {% if z.zone_code == 'G01' %}selected{% endif %}>
+                                        [{{ z.zone_code }}] {{ z.zone_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="cm-field">
+                            <label for="liveEventInput">Event / Session Name</label>
+                            <input id="liveEventInput" type="text" name="event_name" list="eventSuggestions" placeholder="e.g. Main Gate Morning Entry">
+                        </div>
+                    </div>
+                    <div class="dashboard-actions">
+                        <button type="submit" class="cm-btn-primary">Start Live Face Recognition &amp; Crowd Camera</button>
+                    </div>
+                </form>
+            {% endif %}
+        </section>
+
+        <!-- 1. VIDEO UPLOAD & YOLO ANALYSIS -->
+        <section class="dashboard-section">
+            <h2>1. Upload Campus Video for YOLO Analysis</h2>
+            <p>Select the campus building and specific region. Original uploaded videos are <strong>deleted immediately</strong> after YOLO processing; only counts, heatmaps, timestamps, and reports are retained.</p>
+
+            <form id="uploadForm" action="{{ url_for('crowd_bp.upload_and_analyse') }}" method="POST" enctype="multipart/form-data">
+                <div class="cm-form-grid">
+                    <div class="cm-field">
+                        <label for="uploadBuilding">Campus Building / Area</label>
+                        <select id="uploadBuilding" required>
+                            <option value="">-- Select Building / Area --</option>
+                            {% for b in options.buildings %}
+                                <option value="{{ b }}">{{ b }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="cm-field">
+                        <label for="uploadZone">Specific Region</label>
+                        <select id="uploadZone" name="zone_code" required>
+                            <option value="">-- Select Specific Region --</option>
+                            {% for z in options.zones %}
+                                <option value="{{ z.zone_code }}" data-building="{{ z.parent_zone }}" data-lowlight="{{ z.low_light }}" data-seating="{{ z.seating_mixed }}">
+                                    [{{ z.zone_code }}] {{ z.zone_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div id="zoneHint" class="cm-submeta">Choose a building first to narrow regions.</div>
+                    </div>
+
+                    <div class="cm-field">
+                        <label for="uploadEvent">Event Name</label>
+                        <input id="uploadEvent" type="text" name="event_name" list="eventSuggestions" placeholder="e.g. Tech Fest 2026">
+                        <datalist id="eventSuggestions">
+                            {% for ev in options.events %}
+                                <option value="{{ ev }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+
+                    <div class="cm-field">
+                        <label for="uploadRecordedAt">Recording Date & Time</label>
+                        <input id="uploadRecordedAt" type="datetime-local" name="recorded_at" required>
+                    </div>
+
+                    <div class="cm-field">
+                        <label for="uploadVideos">Video File(s) (.mp4, .avi, .mov, .mkv)</label>
+                        <input id="uploadVideos" type="file" name="videos" accept="video/*" multiple required>
+                    </div>
+
+                    <div class="cm-field">
+                        <label for="overlapGroup">Overlapping Camera Group (Optional)</label>
+                        <input id="overlapGroup" type="text" name="overlap_group" placeholder="e.g. main-gate-pair">
+                        <label class="cm-checkbox-row">
+                            <input type="checkbox" name="is_overlapping_view" value="1">
+                            Overlapping view of same crowd (prevent double-counting)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="dashboard-actions">
+                    <button id="uploadSubmitBtn" type="submit" class="cm-btn-primary">
+                        Run YOLO Crowd Analysis
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 2. ADMIN DASHBOARD FILTERS -->
+        <section class="dashboard-section">
+            <h2>2. Filter Analytics & Reports</h2>
+            <form method="GET" action="{{ url_for('crowd_dashboard') }}">
+                <div class="cm-form-grid">
+                    <div class="cm-field">
+                        <label for="filterDate">Date</label>
+                        <input id="filterDate" type="date" name="date" value="{{ filters.date }}" list="dateSuggestions">
+                        <datalist id="dateSuggestions">
+                            {% for d in options.dates %}
+                                <option value="{{ d }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+
+                    <div class="cm-field">
+                        <label for="filterBuilding">Building / Area</label>
+                        <select id="filterBuilding" name="building">
+                            <option value="">All Buildings & Areas</option>
+                            {% for b in options.buildings %}
+                                <option value="{{ b }}" {% if filters.building == b %}selected{% endif %}>{{ b }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="cm-field">
+                        <label for="filterZone">Specific Campus Region</label>
+                        <select id="filterZone" name="zone_code">
+                            <option value="">All Regions ({{ total_zones }})</option>
+                            {% for z in options.zones %}
+                                <option value="{{ z.zone_code }}" data-building="{{ z.parent_zone }}" {% if filters.zone_code == z.zone_code %}selected{% endif %}>
+                                    [{{ z.zone_code }}] {{ z.zone_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="cm-field">
+                        <label for="filterEvent">Event</label>
+                        <select id="filterEvent" name="event_name">
+                            <option value="">All Events</option>
+                            {% for ev in options.events %}
+                                <option value="{{ ev }}" {% if filters.event_name == ev %}selected{% endif %}>{{ ev }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="cm-field">
+                        <label for="filterPeriod">Time Period</label>
+                        <select id="filterPeriod" name="time_period">
+                            {% for key, label in options.time_periods.items() %}
+                                <option value="{{ key }}" {% if filters.time_period == key %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="dashboard-actions">
+                    <button type="submit" class="cm-btn-primary">Apply Filters</button>
+                    <a class="action-link" href="{{ url_for('crowd_dashboard') }}">Reset Filters</a>
+                </div>
+            </form>
+        </section>
+
+        <!-- 3. OVERVIEW KPIs & DOUBLE-COUNTING PREVENTION -->
+        <section class="dashboard-section">
+            <h2>3. Monitoring Overview</h2>
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>Deduplicated Occupancy</h3>
+                    <p class="stat-number">{{ summary.deduplicated_occupancy }}</p>
+                    <p class="cm-submeta">Overlap groups merged: {{ summary.overlap_clusters_merged }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Cross-Video Detections</h3>
+                    <p class="stat-number">{{ summary.raw_video_detections }}</p>
+                    <p class="cm-submeta">Non-unique sum across {{ summary.total_videos }} video(s)</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Max Observed Crowd</h3>
+                    <p class="stat-number">{{ summary.max_observed_crowd }}</p>
+                    <p class="cm-submeta">{{ summary.peak_location }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Overall Peak Density</h3>
+                    <p class="stat-number">{{ summary.overall_density }}</p>
+                    <p class="cm-submeta">{{ summary.moving_total }} moving / {{ summary.stationary_total }} stationary</p>
+                </div>
+            </div>
+
+            <div class="notice-panel">
+                <strong>Double-Counting Prevention & Privacy Rule</strong>
+                <p>
+                    Detections across separate videos are <em>not</em> blindly added together as unique visitors.
+                    Overlapping views (same region &amp; 15-min window or shared overlap group) are merged by peak occupancy.
+                    Original videos are deleted immediately after processing.
+                </p>
+            </div>
+        </section>
+
+        <!-- 4. THREE REPORTING LEVELS (PDF DOWNLOADS) -->
+        <section class="dashboard-section">
+            <h2>4. Download PDF Reports (All 3 Levels)</h2>
+            <div class="cm-form-grid">
+                <div class="feature-card">
+                    <h3>Level 1: Individual Video Report</h3>
+                    <p>Download per-video PDF reports (including heatmap, movement split, and recommendations) from the Analysis History table below.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Level 2: Region Report (PDF)</h3>
+                    <p>Combined report for a specific campus region under your current date/event/time filters.</p>
+                    <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                        <select id="regionPdfSelect" style="flex: 1; min-width: 170px; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1;">
+                            {% for z in options.zones %}
+                                <option value="{{ z.zone_code }}" {% if filters.zone_code == z.zone_code %}selected{% endif %}>
+                                    [{{ z.zone_code }}] {{ z.zone_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" class="cm-btn-primary" onclick="downloadRegionPdf()">Region PDF</button>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3>Level 3: Complete Day Report (PDF)</h3>
+                    <p>Consolidated campus-wide PDF with total counts, peak time/location, heatmaps, recommendations, and all 6 comparison graphs.</p>
+                    <div style="margin-top: 10px;">
+                        <a class="action-link action-link-primary" href="{{ url_for('crowd_bp.download_daily_pdf') }}{% if query_str %}?{{ query_str }}{% endif %}">
+                            Download Complete Day PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. DAILY CROWD COMPARISON GRAPHS -->
+        <section class="dashboard-section">
+            <h2>5. Crowd Trends Over Time</h2>
+            <p>The time graph shows the hourly crowd trend and peak, using your active filters. The comparison charts below are also included in the Complete Day PDF Report.</p>
+            {% set qs = ('?' + query_str) if query_str else '' %}
+            <div class="cm-grid-2">
+                <div class="cm-chart-card" style="grid-column: 1 / -1;">
+                    <img src="{{ url_for('crowd_bp.crowd_chart_png', chart_name='hourly_line') }}{{ qs }}" alt="Hourly crowd count trend with peak count highlighted">
+                </div>
+                <div class="cm-chart-card">
+                    <img src="{{ url_for('crowd_bp.crowd_chart_png', chart_name='location_bar') }}{{ qs }}" alt="Location-wise Bar Graph">
+                </div>
+                <div class="cm-chart-card">
+                    <img src="{{ url_for('crowd_bp.crowd_chart_png', chart_name='peak_crowd') }}{{ qs }}" alt="Peak Crowd Graph">
+                </div>
+                <div class="cm-chart-card">
+                    <img src="{{ url_for('crowd_bp.crowd_chart_png', chart_name='gate_comparison') }}{{ qs }}" alt="Gate Comparison Graph">
+                </div>
+                <div class="cm-chart-card">
+                    <img src="{{ url_for('crowd_bp.crowd_chart_png', chart_name='canteen_comparison') }}{{ qs }}" alt="Canteen Comparison Graph">
+                </div>
+                <div class="cm-chart-card">
+                    <img src="{{ url_for('crowd_bp.crowd_chart_png', chart_name='building_comparison') }}{{ qs }}" alt="Building Comparison Graph">
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. ANALYSIS HISTORY TABLE -->
+        <section class="dashboard-section">
+            <h2>6. Video Analysis History & Individual PDF Reports</h2>
+            {% if recent_analyses %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Video</th>
+                                <th>Region & Building</th>
+                                <th>Event & Recorded At</th>
+                                <th>Counts (Tracked / Peak)</th>
+                                <th>Movement & Hotspots</th>
+                                <th>Density</th>
+                                <th>Recommendations</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recent_analyses %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.video_label }}</strong>
+                                    <div class="cm-submeta">
+                                        {% if item.overlap_group %}
+                                            Group: {{ item.overlap_group }}
+                                        {% elif item.is_overlapping_view %}
+                                            Overlapping view
+                                        {% else %}
+                                            Independent view
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>[{{ item.zone_code }}] {{ item.zone_name }}</strong>
+                                    <div class="cm-submeta">{{ item.parent_zone }}</div>
+                                </td>
+                                <td>
+                                    {{ item.event_name or 'General' }}
+                                    <div class="cm-submeta">{{ item.effective_timestamp }}</div>
+                                </td>
+                                <td>
+                                    <strong>{{ item.people_detected }}</strong> tracked<br>
+                                    Peak: <strong>{{ item.max_crowd_count or 0 }}</strong>
+                                    <div class="cm-submeta">Raw hits: {{ item.raw_detections or 0 }} ({{ item.confidence or 0 }}%)</div>
+                                </td>
+                                <td>
+                                    {{ item.movement_summary or item.notes }}
+                                    <div class="cm-submeta">{{ item.congestion_areas or '' }}</div>
+                                </td>
+                                <td>
+                                    <span class="cm-badge cm-badge-{{ item.crowd_level }}">{{ item.crowd_level }}</span>
+                                </td>
+                                <td style="max-width: 240px; font-size: 0.84rem;">
+                                    {{ item.recommendations or '-' }}
+                                </td>
+                                <td>
+                                    {% if item.heatmap_filename %}
+                                        <button type="button" class="cm-btn-sm" onclick="openHeatmapModal('{{ url_for('crowd_bp.serve_heatmap', filename=item.heatmap_filename) }}', '{{ item.zone_name|e }} ({{ item.zone_code }})')">
+                                            Heatmap
+                                        </button><br>
+                                    {% endif %}
+                                    <a class="cm-btn-sm" href="{{ url_for('crowd_bp.download_video_pdf', analysis_id=item.id) }}">
+                                        Video PDF
+                                    </a><br>
+                                    <a class="cm-btn-sm" href="{{ url_for('crowd_bp.download_region_pdf', zone_code=item.zone_code) }}{{ qs }}">
+                                        Region PDF
+                                    </a>
+                                    <form method="POST" action="{{ url_for('crowd_bp.delete_analysis', analysis_id=item.id) }}" style="display:inline;" onsubmit="return confirm('Delete this analysis record?');">
+                                        <button type="submit" class="cm-btn-sm cm-btn-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No video analyses found for the current filters. Upload a campus video above to run YOLO crowd detection.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <!-- HEATMAP MODAL -->
+    <div id="heatmapModal" class="cm-modal" onclick="if (event.target === this) closeHeatmapModal()">
+        <div class="cm-modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong id="heatmapTitle">Crowd Heatmap</strong>
+                <button type="button" class="cm-btn-sm" onclick="closeHeatmapModal()">Close</button>
+            </div>
+            <img id="heatmapImg" src="" alt="Crowd Heatmap">
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const camInput = document.getElementById("liveCameraSource");
+            if (camInput) {
+                const savedCam = localStorage.getItem("vit_live_camera_source");
+                if (savedCam) camInput.value = savedCam;
+                camInput.form?.addEventListener("submit", () => {
+                    localStorage.setItem("vit_live_camera_source", camInput.value.trim());
+                });
+            }
+
+            // Default recording datetime to local now
+            const dtInput = document.getElementById("uploadRecordedAt");
+            if (dtInput && !dtInput.value) {
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                dtInput.value = now.toISOString().slice(0, 16);
+            }
+
+            // Cascade Building -> Region dropdown on Upload form
+            const bSelect = document.getElementById("uploadBuilding");
+            const zSelect = document.getElementById("uploadZone");
+            const zHint = document.getElementById("zoneHint");
+            const allZoneOptions = Array.from(zSelect.options).slice(1);
+
+            function filterUploadZones() {
+                const selectedB = bSelect.value;
+                zSelect.innerHTML = '<option value="">-- Select Specific Region --</option>';
+                allZoneOptions.forEach(opt => {
+                    if (!selectedB || opt.dataset.building === selectedB) {
+                        zSelect.appendChild(opt.cloneNode(true));
+                    }
+                });
+                zHint.textContent = selectedB
+                    ? `Showing regions in ${selectedB}.`
+                    : "Choose a building first to narrow regions.";
+            }
+            bSelect.addEventListener("change", filterUploadZones);
+
+            zSelect.addEventListener("change", () => {
+                const sel = zSelect.options[zSelect.selectedIndex];
+                if (!sel || !sel.value) return;
+                if (!bSelect.value && sel.dataset.building) {
+                    bSelect.value = sel.dataset.building;
+                }
+                const notes = [];
+                if (sel.dataset.lowlight === "1") notes.push("Low-light CLAHE enhancement active");
+                if (sel.dataset.seating === "1") notes.push("Mixed walking/seated zone calibration active");
+                zHint.textContent = notes.length ? notes.join(" | ") : "Standard pedestrian flow calibration.";
+            });
+
+            // Show processing feedback while YOLO runs
+            const uploadForm = document.getElementById("uploadForm");
+            const uploadBtn = document.getElementById("uploadSubmitBtn");
+            uploadForm.addEventListener("submit", () => {
+                uploadBtn.disabled = true;
+                uploadBtn.textContent = "Processing video with YOLO... Please wait";
+            });
+        })();
+
+        function downloadRegionPdf() {
+            const code = document.getElementById("regionPdfSelect").value;
+            if (!code) return;
+            const qs = "{{ query_str|e }}";
+            const base = "{{ url_for('crowd_bp.download_region_pdf', zone_code='__CODE__') }}".replace("__CODE__", encodeURIComponent(code));
+            window.location.href = qs ? `${base}?${qs}` : base;
+        }
+
+        function openHeatmapModal(src, title) {
+            document.getElementById("heatmapImg").src = src;
+            document.getElementById("heatmapTitle").textContent = "Spatial Heatmap — " + title;
+            document.getElementById("heatmapModal").classList.add("open");
+        }
+
+        function closeHeatmapModal() {
+            document.getElementById("heatmapModal").classList.remove("open");
+        }
+
+        {% if live_status.running and live_status.mode == 'phase1' %}
+        setInterval(async () => {
+            try {
+                const res = await fetch("{{ url_for('crowd_bp.live_crowd_status') }}");
+                if (!res.ok) return;
+                const d = await res.json();
+                if (document.getElementById("liveUniqueTotal")) {
+                    document.getElementById("liveUniqueTotal").textContent = d.unique_total ?? 0;
+                    document.getElementById("liveUniqueReg").textContent = d.unique_registered ?? 0;
+                    document.getElementById("liveUniqueUnreg").textContent = d.unique_unregistered ?? 0;
+                    document.getElementById("liveFacePeople").textContent = d.person_count ?? 0;
+                    document.getElementById("liveFacePeak").textContent = d.max_count ?? 0;
+                    document.getElementById("liveFaceLevel").textContent = d.crowd_level ?? "Low";
+                    document.getElementById("liveFaceAlerts").textContent = d.alerts_raised ?? 0;
+                    document.getElementById("liveFaceAtt").textContent = d.attendance_marked ?? 0;
+                    document.getElementById("liveFaceFrames").textContent = d.frames_analysed ?? 0;
+                }
+            } catch (_) {}
+        }, 1200);
+        {% endif %}
+    </script>
+</body>
+</html>

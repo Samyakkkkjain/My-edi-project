@@ -1,0 +1,68 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Events</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Manage Events</h1>
+        <p>View and manage all college events.</p>
+
+        <hr>
+
+        <h2>All Events</h2>
+
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>Event ID</th>
+                <th>Event Name</th>
+                <th>Event Date</th>
+                <th>Capacity</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            {% for event in events %}
+            <tr>
+                <td>{{ event['event_id'] }}</td>
+                <td>{{ event['event_name'] }}</td>
+                <td>{{ event['event_date'] }}</td>
+                <td>{{ event['capacity'] or 'Unlimited' }}</td>
+
+                <td>
+                    {% if event['is_open'] == 1 %}
+                        Open
+                    {% else %}
+                        Closed
+                    {% endif %}
+                </td>
+
+                <td>
+                    <form action="{{ url_for('toggle_event', event_id=event['event_id']) }}" method="POST">
+
+                        {% if event['is_open'] == 1 %}
+                            <button type="submit">Close Registration</button>
+                        {% else %}
+                            <button type="submit">Reopen Registration</button>
+                        {% endif %}
+
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <br>
+
+        <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+
+    </div>
+
+</body>
+</html>

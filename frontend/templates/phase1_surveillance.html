@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 1 AI Surveillance &amp; Attendance | VIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .p1-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
+        .p1-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-top: 12px; }
+        .p1-field label { display: block; font-size: 0.84rem; font-weight: 700; color: #0b2545; margin-bottom: 5px; }
+        .p1-field input, .p1-field select {
+            width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 0.9rem; box-sizing: border-box;
+        }
+        .p1-alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; }
+        .p1-ok { background: #dcfce7; color: #166534; border-left: 4px solid #16a34a; }
+        .p1-err { background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; }
+        .p1-btn { padding: 10px 18px; border: 0; border-radius: 9px; background: linear-gradient(180deg, #2f6fad, #1d4e89); color: #fff; font-weight: 700; cursor: pointer; }
+        .p1-btn:hover { background: #0b2545; }
+        .p1-btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 0.79rem; font-weight: 700; border: 1px solid #c5d8ea; background: #eaf3fa; color: #0b2545; cursor: pointer; text-decoration: none; display: inline-block; margin: 2px 0; }
+        .p1-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.77rem; font-weight: 700; }
+        .p1-badge-warn { background: #fee2e2; color: #991b1b; }
+        .p1-badge-low { background: #fef3c7; color: #92400e; }
+        .p1-badge-ok { background: #dcfce7; color: #166534; }
+        .p1-badge-muted { background: #e2e8f0; color: #334155; }
+        .p1-card-box { border: 1px solid #dce6f2; border-radius: 12px; padding: 14px; background: #f8fbff; }
+        .p1-modal { display: none; position: fixed; inset: 0; background: rgba(7,24,46,.72); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .p1-modal.open { display: flex; }
+        .p1-modal-box { background: #fff; border-radius: 12px; max-width: 760px; width: 100%; padding: 16px; }
+        .p1-modal-box img { width: 100%; height: auto; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container dashboard-container">
+        <div class="dashboard-heading">
+            <p class="eyebrow">EDI FF No. 180 — Phase 1 Integrated Pipeline</p>
+            <h1>AI Security Surveillance &amp; Automated Attendance</h1>
+            <p>Shared pipeline (YOLOv8 Person &rarr; YuNet Face &rarr; Encrypted SFace Embeddings) producing <strong>Unknown or Unregistered</strong> human-review alerts and <strong>Rule-Based Attendance</strong>.</p>
+        </div>
+
+        <div class="dashboard-actions page-actions">
+            <a class="action-link" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+            <a class="action-link" href="{{ url_for('crowd_dashboard') }}">AI Crowd Monitoring</a>
+            <a class="action-link" href="{{ url_for('phase1_bp.phase1_enrolment') }}">Consent &amp; Enrolment ({{ enrolled_count }})</a>
+            <a class="action-link action-link-primary" href="{{ url_for('phase1_bp.export_phase1_pdf') }}">Download Phase 1 PDF Report</a>
+        </div>
+
+        {% if message %}<div class="p1-alert p1-ok">{{ message }}</div>{% endif %}
+        {% if error %}<div class="p1-alert p1-err">{{ error }}</div>{% endif %}
+
+        <!-- OVERVIEW -->
+        <section class="dashboard-section">
+            <h2>Phase 1 Overview</h2>
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>Consented Enrolled</h3>
+                    <p class="stat-number">{{ enrolled_count }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Registered Cameras</h3>
+                    <p class="stat-number">{{ cameras|length }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending Alerts</h3>
+                    <p class="stat-number">{{ pending_alerts }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Attendance Logs</h3>
+                    <p class="stat-number">{{ attendance_rows|length }}</p>
+                </div>
+            </div>
+            <div class="notice-panel">
+                <strong>Human Oversight &amp; Privacy Rule (Section 20)</strong>
+                <p>Unmatched faces are processed in memory only and never saved as templates. Automated alerts say <em>&ldquo;Unknown or Unregistered&rdquo;</em> (never <em>&ldquo;suspect&rdquo;</em>) and require human review; no automatic action is taken against any person.</p>
+            </div>
+        </section>
+
+        <!-- LIVE CAMERA (REVIEW 2) & RECORDED CLIP (REVIEW 1) -->
+        <section class="dashboard-section">
+            <h2>1. Run Shared Surveillance Pipeline (Live Camera &amp; Recorded Clips)</h2>
+            <div class="p1-grid-2">
+                <!-- Live Camera -->
+                <div class="p1-card-box">
+                    <h3>A. Live Hardware Camera (Webcam / Phone IP Stream)</h3>
+                    {% if live_status.running and live_status.mode == 'phase1' %}
+                        <img src="{{ url_for('phase1_bp.phase1_live_feed') }}" alt="Live Phase 1 Stream" style="width:100%; border-radius:8px; margin-bottom:10px;">
+                        <p>
+                            <strong>Camera:</strong> {{ live_status.camera_id }} ({{ live_status.zone_code }}) |
+                            <strong>Unique Crowd:</strong> <span id="p1Unique">{{ live_status.unique_total }}</span> (Reg: <span id="p1Reg">{{ live_status.unique_registered }}</span>, Unreg: <span id="p1Unreg">{{ live_status.unique_unregistered }}</span>)<br>
+                            <strong>In Frame:</strong> <span id="p1People">{{ live_status.person_count }}</span> |
+                            <strong>Peak:</strong> <span id="p1Peak">{{ live_status.max_count }}</span> (<span id="p1Level">{{ live_status.crowd_level }}</span>) |
+                            <strong>Frames:</strong> <span id="p1Frames">{{ live_status.frames_analysed }}</span><br>
+                            <strong>Alerts Raised:</strong> <span id="p1Alerts">{{ live_status.alerts_raised }}</span> |
+                            <strong>Attendance Marked:</strong> <span id="p1Att">{{ live_status.attendance_marked }}</span>
+                        </p>
+                        <form method="POST" action="{{ url_for('phase1_bp.stop_phase1_live') }}">
+                            <button type="submit" class="p1-btn" style="background:#dc2626;">Stop Live Camera &amp; Save High-Quality Heatmap</button>
+                        </form>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('phase1_bp.start_phase1_live') }}">
+                            <div class="p1-grid">
+                                <div class="p1-field">
+                                    <label>Camera Source (0, 1 or IP URL)</label>
+                                    <input type="text" name="camera_source" value="0" required>
+                                </div>
+                                <div class="p1-field">
+                                    <label>Camera ID</label>
+                                    <select name="camera_id">
+                                        {% for c in cameras %}
+                                            <option value="{{ c.camera_id }}">{{ c.camera_id }} ({{ c.zone_code }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="p1-field">
+                                    <label>Protected Zone</label>
+                                    <select name="zone_code">
+                                        {% for z in zones %}
+                                            <option value="{{ z.zone_code }}" {% if z.zone_code == 'G01' %}selected{% endif %}>[{{ z.zone_code }}] {{ z.zone_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="p1-field">
+                                    <label>Session Name</label>
+                                    <input type="text" name="session_name" value="Gate Pilot {{ today_str }}" required>
+                                </div>
+                                <div class="p1-field">
+                                    <label>Reg. Threshold / Low Band</label>
+                                    <div style="display:flex; gap:6px;">
+                                        <input type="number" step="0.01" name="reg_threshold" value="0.38" title="Registered threshold">
+                                        <input type="number" step="0.01" name="low_threshold" value="0.28" title="Low-confidence band">
+                                    </div>
+                                </div>
+                                <div class="p1-field">
+                                    <label>Min Hits Rule</label>
+                                    <input type="number" min="1" name="min_hits" value="2">
+                                </div>
+                            </div>
+                            <label style="display:block; margin:10px 0; font-size:0.86rem;">
+                                <input type="checkbox" name="save_snapshots" value="1" checked> Save short-retention alert snapshot (auto-expiring 30 days)
+                            </label>
+                            <button type="submit" class="p1-btn">Start Live Surveillance</button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <!-- Recorded Clip (Review 1 Offline Testing) -->
+                <div class="p1-card-box">
+                    <h3>B. Offline Recorded Clip Test (Review 1 Mode)</h3>
+                    <p style="font-size:0.86rem; color:#475569;">Upload a test clip (.mp4/.avi/.mov). Clip is deleted immediately after processing.</p>
+                    <form method="POST" action="{{ url_for('phase1_bp.analyse_recorded_clip') }}" enctype="multipart/form-data">
+                        <div class="p1-grid">
+                            <div class="p1-field">
+                                <label>Recorded Video Clip</label>
+                                <input type="file" name="clip" accept="video/*" required>
+                            </div>
+                            <div class="p1-field">
+                                <label>Camera ID</label>
+                                <select name="camera_id">
+                                    {% for c in cameras %}
+                                        <option value="{{ c.camera_id }}" {% if c.camera_id == 'CAM-02' %}selected{% endif %}>{{ c.camera_id }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="p1-field">
+                                <label>Protected Zone</label>
+                                <select name="zone_code">
+                                    {% for z in zones %}
+                                        <option value="{{ z.zone_code }}" {% if z.zone_code == 'B1-F1' %}selected{% endif %}>[{{ z.zone_code }}] {{ z.zone_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="p1-field">
+                                <label>Session Name</label>
+                                <input type="text" name="session_name" value="Review-1 Clip Test" required>
+                            </div>
+                            <div class="p1-field">
+                                <label>Reg. / Low Threshold</label>
+                                <div style="display:flex; gap:6px;">
+                                    <input type="number" step="0.01" name="reg_threshold" value="0.38">
+                                    <input type="number" step="0.01" name="low_threshold" value="0.28">
+                                </div>
+                            </div>
+                            <div class="p1-field">
+                                <label>Min Hits Rule</label>
+                                <input type="number" min="1" name="min_hits" value="2">
+                            </div>
+                        </div>
+                        <label style="display:block; margin:10px 0; font-size:0.86rem;">
+                            <input type="checkbox" name="save_snapshots" value="1" checked> Save short-retention alert snapshot
+                        </label>
+                        <button type="submit" class="p1-btn">Run Offline Clip Analysis</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAMERA REGISTRY -->
+        <section class="dashboard-section">
+            <h2>2. Fixed Camera Registry (Phase 1: 1–2 Cameras)</h2>
+            <form method="POST" action="{{ url_for('phase1_bp.add_or_update_camera') }}">
+                <div class="p1-grid">
+                    <div class="p1-field"><label>Camera ID</label><input type="text" name="camera_id" placeholder="CAM-03" required></div>
+                    <div class="p1-field">
+                        <label>Zone</label>
+                        <select name="zone_code">
+                            {% for z in zones %}
+                                <option value="{{ z.zone_code }}">[{{ z.zone_code }}] {{ z.zone_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="p1-field">
+                        <label>Source Type</label>
+                        <select name="source_type">
+                            <option value="webcam">USB / Laptop Webcam</option>
+                            <option value="ip_stream">Phone IP / RTSP Stream</option>
+                            <option value="recorded_clip">Recorded Clip</option>
+                        </select>
+                    </div>
+                    <div class="p1-field"><label>Source URI / Index</label><input type="text" name="source_uri" placeholder="0 or http://192.168.x.x:8080/video" required></div>
+                </div>
+                <div style="margin-top:10px;"><button type="submit" class="p1-btn-sm">Save Camera</button></div>
+            </form>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Camera ID</th><th>Zone</th><th>Type</th><th>Source URI</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for c in cameras %}
+                        <tr>
+                            <td><strong>{{ c.camera_id }}</strong></td>
+                            <td>{{ c.zone_code }}</td>
+                            <td>{{ c.source_type }}</td>
+                            <td><code>{{ c.source_uri }}</code></td>
+                            <td><span class="p1-badge p1-badge-ok">{{ c.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- UNKNOWN / LOW-CONFIDENCE ALERTS -->
+        <section class="dashboard-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <h2>3. Unknown or Unregistered Person Alerts (Human Review)</h2>
+                <form method="POST" action="{{ url_for('phase1_bp.purge_expired_alerts') }}">
+                    <button type="submit" class="p1-btn-sm">Purge Expired Snapshots</button>
+                </form>
+            </div>
+            {% if alerts %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Alert ID</th><th>Classification</th><th>Camera &amp; Zone</th><th>Timestamp</th><th>Conf</th><th>Status</th><th>Review Action</th></tr></thead>
+                        <tbody>
+                            {% for a in alerts %}
+                            <tr>
+                                <td><strong>{{ a.alert_uid }}</strong></td>
+                                <td>
+                                    <span class="p1-badge {{ 'p1-badge-warn' if 'Unknown' in a.alert_type else 'p1-badge-low' }}">
+                                        {{ a.alert_type }}
+                                    </span>
+                                    <div style="font-size:0.78rem; color:#475569;">{{ a.notes }}</div>
+                                </td>
+                                <td>{{ a.camera_id }} &mdash; {{ a.zone_name }} ({{ a.zone_code }})</td>
+                                <td style="font-size:0.84rem;">{{ a.timestamp }}<div style="font-size:0.75rem; color:#64748b;">Expires: {{ a.expires_at }}</div></td>
+                                <td>{{ '%.2f'|format(a.confidence) }}</td>
+                                <td>
+                                    <span class="p1-badge {{ 'p1-badge-low' if a.status == 'Pending Review' else 'p1-badge-ok' }}">{{ a.status }}</span>
+                                </td>
+                                <td>
+                                    {% if a.snapshot_filename %}
+                                        <button type="button" class="p1-btn-sm" onclick="openSnap('{{ url_for('phase1_bp.serve_alert_snapshot', filename=a.snapshot_filename) }}', '{{ a.alert_uid }}')">Snapshot</button>
+                                    {% endif %}
+                                    <form method="POST" action="{{ url_for('phase1_bp.review_alert', alert_id=a.id) }}" style="display:inline;">
+                                        <input type="hidden" name="decision" value="Reviewed - Authorized Visitor">
+                                        <button type="submit" class="p1-btn-sm">Authorized Visitor</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('phase1_bp.review_alert', alert_id=a.id) }}" style="display:inline;">
+                                        <input type="hidden" name="decision" value="Reviewed - Dismissed">
+                                        <button type="submit" class="p1-btn-sm">Dismiss</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No alerts recorded yet.</p>
+            {% endif %}
+        </section>
+
+        <!-- AUTOMATED ATTENDANCE + MANUAL CORRECTION -->
+        <section class="dashboard-section">
+            <h2>4. Rule-Based Attendance &amp; Staff Correction (One Record Per Session)</h2>
+            {% if attendance_rows %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Person</th><th>Session &amp; Date</th><th>Zone / Camera</th><th>Hits &amp; Max Conf</th><th>Status</th><th>Manual Staff Correction</th></tr></thead>
+                        <tbody>
+                            {% for r in attendance_rows %}
+                            <tr>
+                                <td><strong>{{ r.full_name }}</strong> ({{ r.person_id }})</td>
+                                <td>{{ r.session_name }}<div style="font-size:0.8rem; color:#475569;">{{ r.attendance_date }} | First: {{ r.first_seen[11:] }}</div></td>
+                                <td>{{ r.zone_name }} ({{ r.zone_code }}) / {{ r.camera_id }}</td>
+                                <td>{{ r.recognition_count }} hit(s) / {{ '%.2f'|format(r.max_confidence) }}</td>
+                                <td>
+                                    <span class="p1-badge {{ 'p1-badge-ok' if r.status == 'Present' else 'p1-badge-muted' }}">{{ r.status }}</span>
+                                    {% if r.is_manual_correction %}<div style="font-size:0.75rem; color:#1d4e89;">Edited by staff</div>{% endif %}
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('phase1_bp.correct_attendance') }}" style="display:flex; gap:5px; flex-wrap:wrap;">
+                                        <input type="hidden" name="attendance_id" value="{{ r.id }}">
+                                        <select name="status" style="padding:4px; border-radius:6px; border:1px solid #cbd5e1;">
+                                            <option value="Present" {% if r.status == 'Present' %}selected{% endif %}>Present</option>
+                                            <option value="Absent" {% if r.status == 'Absent' %}selected{% endif %}>Absent</option>
+                                            <option value="Manual Override" {% if r.status == 'Manual Override' %}selected{% endif %}>Manual Override</option>
+                                        </select>
+                                        <button type="submit" class="p1-btn-sm">Save</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No attendance records yet. Enrol volunteers and run a live camera or recorded clip above.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <div id="snapModal" class="p1-modal" onclick="if (event.target === this) this.classList.remove('open')">
+        <div class="p1-modal-box">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <strong id="snapTitle">Alert Snapshot</strong>
+                <button type="button" class="p1-btn-sm" onclick="document.getElementById('snapModal').classList.remove('open')">Close</button>
+            </div>
+            <img id="snapImg" src="" alt="Alert Snapshot">
+        </div>
+    </div>
+
+    <script>
+        function openSnap(src, uid) {
+            document.getElementById("snapImg").src = src;
+            document.getElementById("snapTitle").textContent = "Alert Snapshot — " + uid;
+            document.getElementById("snapModal").classList.add("open");
+        }
+        {% if live_status.running and live_status.mode == 'phase1' %}
+        setInterval(async () => {
+            try {
+                const res = await fetch("{{ url_for('phase1_bp.phase1_live_status') }}");
+                if (!res.ok) return;
+                const d = await res.json();
+                document.getElementById("p1Unique").textContent = d.unique_total ?? 0;
+                document.getElementById("p1Reg").textContent = d.unique_registered ?? 0;
+                document.getElementById("p1Unreg").textContent = d.unique_unregistered ?? 0;
+                document.getElementById("p1Peak").textContent = d.max_count ?? 0;
+                document.getElementById("p1Level").textContent = d.crowd_level ?? "Low";
+                document.getElementById("p1People").textContent = d.person_count ?? 0;
+                document.getElementById("p1Frames").textContent = d.frames_analysed ?? 0;
+                document.getElementById("p1Alerts").textContent = d.alerts_raised ?? 0;
+                document.getElementById("p1Att").textContent = d.attendance_marked ?? 0;
+            } catch (_) {}
+        }, 1200);
+        {% endif %}
+    </script>
+</body>
+</html>

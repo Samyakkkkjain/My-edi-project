@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fest Registered vs. Unregistered Entry | VIT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .ft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
+        .ft-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-top: 12px; }
+        .ft-snap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 14px; }
+        .ft-snap-card {
+            border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #fff;
+            box-shadow: 0 3px 10px rgba(11, 37, 69, 0.06);
+        }
+        .ft-snap-card img { width: 100%; height: 180px; object-fit: cover; display: block; cursor: pointer; background: #0f172a; }
+        .ft-snap-body { padding: 12px; font-size: 0.85rem; }
+        .ft-field label { display: block; font-size: 0.84rem; font-weight: 700; color: #0b2545; margin-bottom: 5px; }
+        .ft-field input, .ft-field select {
+            width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 0.9rem; box-sizing: border-box;
+        }
+        .ft-alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; }
+        .ft-ok { background: #dcfce7; color: #166534; border-left: 4px solid #16a34a; }
+        .ft-err { background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; }
+        .ft-btn { padding: 10px 18px; border: 0; border-radius: 9px; background: linear-gradient(180deg, #2f6fad, #1d4e89); color: #fff; font-weight: 700; cursor: pointer; }
+        .ft-btn:hover { background: #0b2545; }
+        .ft-btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; border: 1px solid #c5d8ea; background: #eaf3fa; color: #0b2545; cursor: pointer; text-decoration: none; display: inline-block; margin: 2px 0; }
+        .ft-btn-danger { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+        .ft-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+        .ft-badge-Registered { background: #dcfce7; color: #166534; }
+        .ft-badge-Unregistered { background: #fee2e2; color: #991b1b; }
+        .ft-badge-Low-Confidence { background: #fef3c7; color: #92400e; }
+        .ft-card-box { border: 1px solid #dce6f2; border-radius: 12px; padding: 14px; background: #f8fbff; }
+        .ft-modal { display: none; position: fixed; inset: 0; background: rgba(7,24,46,.72); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .ft-modal.open { display: flex; }
+        .ft-modal-box { background: #fff; border-radius: 12px; max-width: 800px; width: 100%; padding: 16px; }
+        .ft-modal-box img { width: 100%; height: auto; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container dashboard-container">
+        <div class="dashboard-heading">
+            <p class="eyebrow">AI Crowd Monitoring &mdash; Fest Entry Module</p>
+            <h1>Fest Registered vs. Unregistered People Tracking</h1>
+            <p>Track how many event-registered students entered vs. unregistered visitors, and permanently retain timestamped &amp; location-tagged snapshots of unknown and low-confidence people for multi-day admin review.</p>
+        </div>
+
+        <div class="dashboard-actions page-actions">
+            <a class="action-link" href="{{ url_for('crowd_dashboard') }}">Back to AI Crowd Monitoring</a>
+            <a class="action-link" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+            <a class="action-link action-link-primary" href="{{ url_for('fest_bp.export_fest_pdf') }}{% if query_str %}?{{ query_str }}{% endif %}">
+                Download Fest Entry PDF Report
+            </a>
+        </div>
+
+        {% if message %}<div class="ft-alert ft-ok">{{ message }}</div>{% endif %}
+        {% if error %}<div class="ft-alert ft-err">{{ error }}</div>{% endif %}
+
+        <!-- 1. FEST ENTRY COUNTS SUMMARY -->
+        <section class="dashboard-section">
+            <h2>1. Fest Entry Counts</h2>
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>Registered for Fest</h3>
+                    <p class="stat-number">{{ stats.total_registered_for_fest }}</p>
+                    <p style="font-size:0.8rem; color:#475569; margin:4px 0 0;">From Event Registrations</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Registered Entered</h3>
+                    <p class="stat-number" style="color:#16a34a;">{{ stats.registered_entered_ai }}</p>
+                    <p style="font-size:0.8rem; color:#475569; margin:4px 0 0;">QR Checked-in: {{ stats.qr_checked_in }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Unregistered Came</h3>
+                    <p class="stat-number" style="color:#dc2626;">{{ stats.unregistered_came }}</p>
+                    <p style="font-size:0.8rem; color:#475569; margin:4px 0 0;">Snapshots saved with time &amp; location</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Low-Confidence</h3>
+                    <p class="stat-number" style="color:#d97706;">{{ stats.low_confidence_count }}</p>
+                    <p style="font-size:0.8rem; color:#475569; margin:4px 0 0;">Flagged for admin verification</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HISTORICAL MULTI-DAY FILTERS -->
+        <section class="dashboard-section">
+            <h2>2. Filter Stored Logs &amp; Snapshots (View Past Days Anytime)</h2>
+            <form method="GET" action="{{ url_for('fest_bp.fest_tracking_dashboard') }}">
+                <div class="ft-grid">
+                    <div class="ft-field">
+                        <label>Fest Event</label>
+                        <select name="event_id">
+                            <option value="ALL" {% if filters.event_id == 'ALL' %}selected{% endif %}>All Fest Events</option>
+                            {% for ev in events %}
+                                <option value="{{ ev.event_id }}" {% if filters.event_id == ev.event_id %}selected{% endif %}>
+                                    [{{ ev.event_id }}] {{ ev.event_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="ft-field">
+                        <label>Date (Past or Today)</label>
+                        <input type="date" name="date" value="{{ filters.date }}" list="festDateList">
+                        <datalist id="festDateList">
+                            {% for d in dates %}<option value="{{ d }}">{% endfor %}
+                        </datalist>
+                    </div>
+                    <div class="ft-field">
+                        <label>Campus Location</label>
+                        <select name="zone_code">
+                            <option value="">All Locations</option>
+                            {% for z in zones %}
+                                <option value="{{ z.zone_code }}" {% if filters.zone_code == z.zone_code %}selected{% endif %}>
+                                    [{{ z.zone_code }}] {{ z.zone_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="ft-field">
+                        <label>Classification</label>
+                        <select name="classification">
+                            <option value="" {% if not filters.classification %}selected{% endif %}>All Types</option>
+                            <option value="Unregistered" {% if filters.classification == 'Unregistered' %}selected{% endif %}>Unregistered / Unknown Only</option>
+                            <option value="Low-Confidence" {% if filters.classification == 'Low-Confidence' %}selected{% endif %}>Low-Confidence Only</option>
+                            <option value="Registered" {% if filters.classification == 'Registered' %}selected{% endif %}>Registered Only</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="dashboard-actions">
+                    <button type="submit" class="ft-btn">Apply Filters</button>
+                    <a class="action-link" href="{{ url_for('fest_bp.fest_tracking_dashboard') }}">Show All Saved Days</a>
+                </div>
+            </form>
+        </section>
+
+        <!-- 3. RUN LIVE CAMERA OR CLIP ANALYSIS FOR FEST -->
+        <section class="dashboard-section">
+            <h2>3. Monitor Fest Entry (Live Camera or Recorded Clip)</h2>
+            <div class="ft-grid-2">
+                <!-- Live Camera -->
+                <div class="ft-card-box">
+                    <h3>A. Live Webcam / Phone IP Camera</h3>
+                    {% if live_status.running and live_status.mode == 'fest' %}
+                        <img src="{{ url_for('fest_bp.fest_live_feed') }}" alt="Fest Live Camera" style="width:100%; border-radius:8px; margin-bottom:10px;">
+                        <p>
+                            <strong>Event:</strong> {{ live_status.event_name }} | <strong>Location:</strong> {{ live_status.zone_code }}<br>
+                            <strong>Registered Entered:</strong> <span id="fReg">{{ live_status.registered_entered }}</span> |
+                            <strong>Unregistered:</strong> <span id="fUnreg">{{ live_status.unregistered_came }}</span> |
+                            <strong>Low-Conf:</strong> <span id="fLow">{{ live_status.low_confidence }}</span>
+                        </p>
+                        <form method="POST" action="{{ url_for('fest_bp.stop_fest_live') }}">
+                            <button type="submit" class="ft-btn" style="background:#dc2626;">Stop Fest Live Camera</button>
+                        </form>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('fest_bp.start_fest_live') }}">
+                            <div class="ft-grid">
+                                <div class="ft-field">
+                                    <label>Camera Source (0, 1 or IP URL)</label>
+                                    <input type="text" name="camera_source" value="0" required>
+                                </div>
+                                <div class="ft-field">
+                                    <label>Fest Event</label>
+                                    <select name="event_id">
+                                        <option value="ALL">All Fest Events</option>
+                                        {% for ev in events %}
+                                            <option value="{{ ev.event_id }}" {% if filters.event_id == ev.event_id %}selected{% endif %}>[{{ ev.event_id }}] {{ ev.event_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="ft-field">
+                                    <label>Entry Location</label>
+                                    <select name="zone_code">
+                                        {% for z in zones %}
+                                            <option value="{{ z.zone_code }}" {% if z.zone_code == 'G01' %}selected{% endif %}>[{{ z.zone_code }}] {{ z.zone_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="margin-top:12px;"><button type="submit" class="ft-btn">Start Live Fest Entry Camera</button></div>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <!-- Clip Upload -->
+                <div class="ft-card-box">
+                    <h3>B. Upload Recorded Fest Gate Clip</h3>
+                    <p style="font-size:0.85rem; color:#475569;">Clip is deleted after processing; unknown &amp; low-confidence snapshots remain saved.</p>
+                    <form method="POST" action="{{ url_for('fest_bp.upload_fest_clip') }}" enctype="multipart/form-data">
+                        <div class="ft-grid">
+                            <div class="ft-field"><label>Video Clip</label><input type="file" name="clip" accept="video/*" required></div>
+                            <div class="ft-field">
+                                <label>Fest Event</label>
+                                <select name="event_id">
+                                    <option value="ALL">All Fest Events</option>
+                                    {% for ev in events %}
+                                        <option value="{{ ev.event_id }}" {% if filters.event_id == ev.event_id %}selected{% endif %}>[{{ ev.event_id }}] {{ ev.event_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="ft-field">
+                                <label>Entry Location</label>
+                                <select name="zone_code">
+                                    {% for z in zones %}
+                                        <option value="{{ z.zone_code }}" {% if z.zone_code == 'G01' %}selected{% endif %}>[{{ z.zone_code }}] {{ z.zone_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="ft-field"><label>Recorded Date &amp; Time</label><input type="datetime-local" name="recorded_at"></div>
+                        </div>
+                        <div style="margin-top:12px;"><button type="submit" class="ft-btn">Analyse Clip &amp; Save Snapshots</button></div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. LINK FACE PHOTO TO REGISTERED FEST STUDENT -->
+        <section class="dashboard-section">
+            <h2>4. Link Consented Face Photo to Event-Registered Student</h2>
+            <p>Select a student from your existing Event Registrations so the camera recognizes them as a <strong>Registered Fest Attendee</strong>.</p>
+            {% if registrations_list %}
+                <form method="POST" action="{{ url_for('fest_bp.enrol_fest_student') }}" enctype="multipart/form-data">
+                    <div class="ft-grid">
+                        <div class="ft-field">
+                            <label>Registered Student (from Event Portal)</label>
+                            <select name="registration_id" required>
+                                <option value="">-- Select Registered Student --</option>
+                                {% for r in registrations_list %}
+                                    <option value="{{ r.id }}">{{ r.name }} (PRN: {{ r.prn }} &mdash; {{ r.event_name }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="ft-field">
+                            <label>Consented Reference Photo(s)</label>
+                            <input type="file" name="photos" accept="image/*" multiple required>
+                        </div>
+                    </div>
+                    <label style="display:block; margin:10px 0; font-size:0.86rem;">
+                        <input type="checkbox" name="consent_given" value="1" required>
+                        Student consent obtained for biometric fest entry matching (QR ticket remains active alternative).
+                    </label>
+                    <button type="submit" class="ft-btn">Link Face to Registered Fest Student</button>
+                </form>
+            {% else %}
+                <p>No students registered for events yet. Students register on the main registration page.</p>
+            {% endif %}
+        </section>
+
+        <!-- 5. PERSISTENT SNAPSHOT GALLERY (UNKNOWN & LOW-CONFIDENCE) -->
+        <section class="dashboard-section">
+            <h2>5. Snapshots of Unknown &amp; Low-Confidence People (Saved with Time &amp; Location)</h2>
+            {% if snapshot_logs %}
+                <div class="ft-snap-grid">
+                    {% for s in snapshot_logs %}
+                    <div class="ft-snap-card">
+                        <img src="{{ url_for('fest_bp.serve_fest_snapshot', filename=s.snapshot_filename) }}"
+                             alt="{{ s.classification }} snapshot"
+                             onclick="openFestSnap(this.src, '{{ s.log_uid }} — {{ s.classification }} ({{ s.detected_at }})')">
+                        <div class="ft-snap-body">
+                            <span class="ft-badge ft-badge-{{ s.classification }}">{{ s.classification }}</span>
+                            <span style="float:right; font-size:0.76rem; color:#475569;">Conf: {{ '%.2f'|format(s.confidence) }}</span>
+                            <p style="margin:8px 0 4px;"><strong>Time:</strong> {{ s.detected_at }}</p>
+                            <p style="margin:0 0 4px;"><strong>Location:</strong> {{ s.zone_name }} ({{ s.zone_code }})</p>
+                            <p style="margin:0 0 6px;"><strong>Event:</strong> {{ s.event_name }}</p>
+                            <p style="margin:0 0 8px; color:#475569;">{{ s.notes }}</p>
+                            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                                <form method="POST" action="{{ url_for('fest_bp.review_fest_entry', log_id=s.id) }}">
+                                    <input type="hidden" name="review_status" value="Verified Registered">
+                                    <button type="submit" class="ft-btn-sm">Mark Registered</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('fest_bp.review_fest_entry', log_id=s.id) }}">
+                                    <input type="hidden" name="review_status" value="Confirmed Unregistered Visitor">
+                                    <button type="submit" class="ft-btn-sm">Confirm Unregistered</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('fest_bp.delete_fest_entry', log_id=s.id) }}" onsubmit="return confirm('Delete this entry and snapshot?');">
+                                    <button type="submit" class="ft-btn-sm ft-btn-danger">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>No unknown or low-confidence snapshots saved for the selected filters.</p>
+            {% endif %}
+        </section>
+
+        <!-- 6. COMPLETE PERSISTENT LOG TABLE -->
+        <section class="dashboard-section">
+            <h2>6. All Fest Entry Logs (Registered, Unregistered &amp; Low-Confidence)</h2>
+            {% if logs %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Log ID</th>
+                                <th>Classification</th>
+                                <th>Event</th>
+                                <th>Date &amp; Time</th>
+                                <th>Location</th>
+                                <th>Student / PRN</th>
+                                <th>Review Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for l in logs %}
+                            <tr>
+                                <td><strong>{{ l.log_uid }}</strong></td>
+                                <td><span class="ft-badge ft-badge-{{ l.classification }}">{{ l.classification }}</span></td>
+                                <td>{{ l.event_name }}</td>
+                                <td style="font-size:0.84rem;">{{ l.detected_at }}</td>
+                                <td>{{ l.zone_name }} ({{ l.zone_code }})</td>
+                                <td>{{ l.student_name or '-' }} {% if l.prn %}({{ l.prn }}){% endif %}</td>
+                                <td>{{ l.review_status }}</td>
+                                <td>
+                                    {% if l.snapshot_filename %}
+                                        <button type="button" class="ft-btn-sm" onclick="openFestSnap('{{ url_for('fest_bp.serve_fest_snapshot', filename=l.snapshot_filename) }}', '{{ l.log_uid }} — {{ l.zone_name|e }}')">Snapshot</button>
+                                    {% endif %}
+                                    <form method="POST" action="{{ url_for('fest_bp.delete_fest_entry', log_id=l.id) }}" style="display:inline;" onsubmit="return confirm('Delete entry?');">
+                                        <button type="submit" class="ft-btn-sm ft-btn-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No fest entry records yet.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <div id="festSnapModal" class="ft-modal" onclick="if (event.target === this) this.classList.remove('open')">
+        <div class="ft-modal-box">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <strong id="festSnapTitle">Snapshot Preview</strong>
+                <button type="button" class="ft-btn-sm" onclick="document.getElementById('festSnapModal').classList.remove('open')">Close</button>
+            </div>
+            <img id="festSnapImg" src="" alt="Fest Snapshot">
+        </div>
+    </div>
+
+    <script>
+        function openFestSnap(src, title) {
+            document.getElementById("festSnapImg").src = src;
+            document.getElementById("festSnapTitle").textContent = title;
+            document.getElementById("festSnapModal").classList.add("open");
+        }
+        {% if live_status.running and live_status.mode == 'fest' %}
+        setInterval(async () => {
+            try {
+                const res = await fetch("{{ url_for('fest_bp.fest_live_status') }}");
+                if (!res.ok) return;
+                const d = await res.json();
+                document.getElementById("fReg").textContent = d.registered_entered ?? 0;
+                document.getElementById("fUnreg").textContent = d.unregistered_came ?? 0;
+                document.getElementById("fLow").textContent = d.low_confidence ?? 0;
+            } catch (_) {}
+        }, 1200);
+        {% endif %}
+    </script>
+</body>
+</html>

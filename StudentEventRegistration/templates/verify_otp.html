@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify OTP - VIT Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Email Verification</h1>
+
+        <p>We have sent a 6-digit OTP to your VIT email.</p>
+
+        <form action="{{ url_for('verify_otp') }}" method="POST">
+
+            <label>Enter OTP</label>
+            <input
+                type="text"
+                name="otp"
+                placeholder="Enter 6-digit OTP"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                inputmode="numeric"
+                required
+            >
+
+            <button type="submit">Verify OTP</button>
+
+        </form>
+
+        {% if error %}
+            <p style="color: red;">{{ error }}</p>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

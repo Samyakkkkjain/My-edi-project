@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Registrations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <main class="page">
+        <section class="intro">
+            <p class="eyebrow">Student Portal</p>
+            <h1>My Registrations</h1>
+            <p class="lead">
+                Enter your VIT college email to access all your event
+                registrations and QR tickets.
+            </p>
+        </section>
+
+        <section class="form-card">
+            <div class="card-heading">
+                <h2>Verify Your Email</h2>
+                <p>We will send an OTP to your registered VIT email address.</p>
+            </div>
+
+            <form action="{{ url_for('my_registrations') }}" method="POST">
+                <div class="field">
+                    <label for="email">VIT College Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="yourname.PRNumber@vit.edu"
+                        required
+                        pattern="[A-Za-z][A-Za-z0-9._%+-]*\.[0-9]{8}@vit\.edu"
+                    >
+                </div>
+
+                <button type="submit">Send OTP</button>
+            </form>
+            {% if error %}
+               <p style="color: red; margin-top: 15px;">
+                <strong>Error:</strong> {{ error }}
+               </p>
+            {% endif %}
+        </section>
+
+        <p style="text-align:center;">
+            <a href="{{ url_for('index') }}">Back to Registration</a>
+        </p>
+    </main>
+
+</body>
+</html>

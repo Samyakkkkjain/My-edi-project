@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Admin Login</h1>
+
+        <p>VIT Student Event Registration System</p>
+
+        <form action="/admin-login" method="POST">
+
+            <label>Username</label>
+            <input
+                type="text"
+                name="username"
+                placeholder="Enter admin username"
+                required>
+
+            <label>Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter admin password"
+                required>
+
+            <button type="submit">Login</button>
+
+            {% if error %}
+                <p style="color:red;">{{ error }}</p>
+            {% endif %}
+
+        </form>
+
+        <p>
+            <a href="/">Back to Student Registration</a>
+        </p>
+
+    </div>
+
+</body>
+</html>

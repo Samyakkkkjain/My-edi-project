@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Event Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">CE</span>
+                <div class="brand-text">
+                    <p class="brand-kicker">Campus Events Office</p>
+                    <p class="brand-name">College Event Portal</p>
+                </div>
+            </div>
+            <nav class="site-nav" aria-label="Primary">
+                <a class="nav-link is-active" href="/" aria-current="page">Register</a>
+                <a class="nav-link" href="{{ url_for('my_registrations') }}">My Registrations</a>
+                <a class="nav-link" href="{{ url_for('volunteer_login') }}">Volunteer Login</a>
+                <a class="nav-link" href="/registrations">Registrations</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page">
+        <section class="intro" aria-labelledby="page-title">
+            <p class="eyebrow">Official student portal</p>
+            <h1 id="page-title">Student Event Registration</h1>
+            <p class="lead">
+                Reserve your place at college events in a few steps. Enter the
+                name and PRN from your student ID, your college email, and the
+                Event ID published by the organisers.
+            </p>
+        </section>
+
+        <section class="form-card" aria-labelledby="form-title">
+            <div class="card-heading">
+                <h2 id="form-title">Registration form</h2>
+                <p>All fields are required. Details are checked before you continue.</p>
+            </div>
+
+            <form action="{{ url_for('register') }}" method="POST">
+                <div class="field">
+                    <label for="name">Student Full Name</label>
+                    <input
+                        id="name"
+                        name="name"
+                        type="text"
+                        required
+                        minlength="3"
+                        maxlength="80"
+                        pattern="[A-Za-z][A-Za-z .'\-]{2,79}"
+                        autocomplete="name"
+                        placeholder="e.g. Ananya Sharma"
+                        aria-describedby="name-hint name-error">
+                    <p id="name-hint" class="hint">Use the full name printed on your college ID.</p>
+                    <p id="name-error" class="error" role="alert">Enter your full name using letters, spaces, hyphens, or apostrophes.</p>
+                </div>
+
+                <div class="field">
+                    <label for="prn">PRN Number</label>
+                    <input
+                        id="prn"
+                        name="prn"
+                        type="text"
+                        required
+                        
+                        maxlength="8"
+                        pattern="[0-9]{8}"
+                        autocomplete="off"
+                        placeholder="e.g. 12612057"
+                        inputmode="numeric"
+                        title="PRN must contain exactly 8 digits"
+                        required=""
+    
+                        aria-describedby="prn-hint prn-error">
+                    <p id="prn-hint" class="hint"> Enter your 8-digit PRN.
+                    </p>
+                    <p id="prn-error" class="error" role="alert">Enter a valid 8-digit numeric PRN.
+                    </p>
+                </div>
+
+                <div class="field">
+                    <label for="email">College Email</label>
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        required
+                        maxlength="120"
+                        pattern="[A-Za-z][A-Za-z0-9._%+-]*\.[0-9]{8}@vit\.edu"
+                        autocomplete="email"
+                        placeholder="samyak.12612057@vit.edu"
+                        aria-describedby="email-hint email-error">
+                    <p id="email-hint" class="hint">
+                        Use your VIT email: name.PRNumber@vit.edu.</p>
+                    <p id="email-error" class="error" role="alert">Enter a valid VIT email.</p>
+                </div>
+
+                
+                <div class="field">
+                    <label for="event_id">Select Event</label>
+                    <select name="event_id" id="event_id" required>
+                        <option value="">-- Select an Event --</option>
+                        {% for event in events %}
+                            <option value="{{ event['event_id'] }}">{{ event['event_name'] }} ({{ event['event_id'] }})</option>
+                        {% endfor %}
+                    </select>
+                    <p class="hint">Select an event from the available college events.</p>
+                </div>
+
+                <button type="submit">Register Now</button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Campus Events Office · Student Event Registration</p>
+    </footer>
+</body>
+</html>

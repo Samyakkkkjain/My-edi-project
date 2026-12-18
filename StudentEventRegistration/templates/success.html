@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Successful</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Registration Successful!</h1>
+    </header>
+
+    <main>
+        <h2>Thank you, {{ name }}!</h2>
+
+        <p>Your event registration has been received successfully.</p>
+
+        <p>Your details have been saved.</p>
+
+        <p><a href="/">Back to Registration</a></p>
+
+        <p><a href="/registrations">View Registrations</a></p>
+    </main>
+
+</body>
+</html>
