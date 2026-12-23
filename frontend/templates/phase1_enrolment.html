@@ -3,35 +3,111 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phase 1 Consent &amp; Face Enrolment | VIT</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Persona Face Verification &amp; Consent Enrolment | VIT Pune Pulse</title>
+    {% include '_pulse_head.html' %}
     <style>
-        .p1-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
-        .p1-field label { display: block; font-size: 0.85rem; font-weight: 700; color: #0b2545; margin-bottom: 5px; }
+        .p1-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
+        .p1-field label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
         .p1-field input, .p1-field select {
-            width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 0.92rem; box-sizing: border-box;
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 0.92rem; box-sizing: border-box;
         }
-        .p1-alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; }
-        .p1-ok { background: #dcfce7; color: #166534; border-left: 4px solid #16a34a; }
-        .p1-err { background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; }
-        .p1-btn { padding: 10px 18px; border: 0; border-radius: 9px; background: #1d4e89; color: #fff; font-weight: 700; cursor: pointer; }
-        .p1-btn:hover { background: #0b2545; }
-        .p1-btn-danger { padding: 7px 12px; border: 1px solid #fecaca; border-radius: 7px; background: #fef2f2; color: #991b1b; font-weight: 700; cursor: pointer; }
-        .p1-badge-active { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
-        .p1-badge-withdrawn { background: #fee2e2; color: #991b1b; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
-        .webcam-box { margin-top: 12px; padding: 12px; border: 1px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+        .p1-alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; border: 1px solid transparent; }
+        .p1-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
+        .p1-err { background: var(--crit-bg); color: var(--crit-ink); border-color: var(--crit-border); }
+        .p1-btn { padding: 10px 18px; border: 1px solid var(--cobalt); border-radius: 8px; background: var(--cobalt); color: #fff; font-weight: 600; cursor: pointer; }
+        .p1-btn:hover { background: var(--cobalt-hover); }
+        .p1-btn-teal { padding: 10px 18px; border: 1px solid var(--teal); border-radius: 8px; background: var(--teal); color: #fff; font-weight: 600; cursor: pointer; }
+        .p1-btn-danger { padding: 7px 12px; border: 1px solid var(--crit-border); border-radius: 7px; background: var(--crit-bg); color: var(--crit-ink); font-weight: 600; cursor: pointer; }
+        .p1-badge-active { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid var(--ok-border); padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+        .p1-badge-withdrawn { background: var(--crit-bg); color: var(--crit-ink); border: 1px solid var(--crit-border); padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+        .persona-stage-box {
+            border: 1px solid var(--cobalt-soft);
+            background: var(--surface-tint);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .persona-feed-frame {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            display: block;
+        }
+        .persona-steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .persona-step-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+        .persona-step-card.is-done {
+            background: var(--ok-bg);
+            border-color: var(--ok-border);
+        }
+        .persona-step-card.is-active {
+            background: var(--surface-tint);
+            border-color: var(--cobalt-bright);
+        }
+        .persona-step-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            flex: 0 0 auto;
+        }
+        .persona-upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .persona-slot-box {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-subtle);
+        }
+        .persona-slot-box label {
+            display: block;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: var(--cobalt);
+            margin-bottom: 4px;
+        }
+        .persona-slot-hint {
+            margin: 0 0 8px;
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
     </style>
 </head>
 <body>
+    {% set pulse_title = 'Persona Face Verification & Enrolment' %}
+    {% set pulse_subtitle = '5-Angle Multi-Pose SFace Biometrics (Center · Left · Right · Up · Down)' %}
+    {% set pulse_primary_href = url_for('phase1_bp.phase1_dashboard') %}
+    {% set pulse_primary_label = 'Phase 1 Surveillance' %}
+    {% set pulse_primary_icon = 'shield_person' %}
+    {% include '_pulse_shell_start.html' %}
+
     <div class="container dashboard-container">
         <div class="dashboard-heading">
-            <p class="eyebrow">EDI Phase 1 — Privacy by Design (Section 20)</p>
-            <h1>Consent-Based Volunteer Enrolment</h1>
-            <p>Enrol adult volunteers with informed written consent. Encrypted 128-D SFace embeddings are stored in a separate protected table linked only by <code>Person_ID</code>.</p>
+            <p class="eyebrow">Persona 5-Angle Biometric Consent · Section 20</p>
+            <h1>Persona Multi-Angle Student &amp; Volunteer Enrolment</h1>
+            <p>Verify and capture <strong>Center, Left, Right, Up, and Down</strong> head poses inside the Persona oval guide so SFace accurately recognizes students even when they turn or tilt their head at campus gates.</p>
         </div>
 
         <div class="dashboard-actions page-actions">
             <a class="action-link" href="{{ url_for('phase1_bp.phase1_dashboard') }}">Back to Phase 1 Surveillance</a>
+            <a class="action-link" href="{{ url_for('crowd_dashboard') }}">AI Crowd Monitoring</a>
             <a class="action-link" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
         </div>
 
@@ -43,15 +119,114 @@
                 <strong>Informed Consent Notice ({{ notice_version }})</strong>
                 <p>
                     <strong>Purpose:</strong> {{ consent_purpose }}.<br>
-                    <strong>Data Stored:</strong> Only encrypted mathematical face embeddings linked by Person ID (never shared with third parties).<br>
+                    <strong>Data Stored:</strong> Only encrypted 128-D multi-pose SFace embeddings linked by Person ID / PRN (never shared with third parties).<br>
                     <strong>Non-Biometric Alternative:</strong> {{ non_biometric_alt }} is always available with zero penalty (<a href="{{ url_for('index') }}">Student QR Portal</a>).<br>
-                    <strong>Withdrawal:</strong> You may withdraw consent anytime below; all stored embeddings are deleted immediately.
+                    <strong>Withdrawal:</strong> Consent may be withdrawn anytime below; all stored embeddings are deleted immediately.
                 </p>
             </div>
         </section>
 
+        <!-- 1. PERSONA LIVE CAMERA 5-ANGLE GUIDED VERIFICATION -->
+        <section class="dashboard-section persona-stage-box">
+            <h2>1. Persona Live Camera Verification (Center &middot; Left &middot; Right &middot; Up &middot; Down)</h2>
+
+            {% if persona_status.running %}
+                <p style="margin-bottom: 12px;">
+                    Enrolling: <strong>{{ persona_status.full_name }}</strong> (<code class="mono">{{ persona_status.person_id }}</code> &middot; {{ persona_status.role }})
+                    | Camera: <code class="mono">{{ persona_status.camera_source }}</code>
+                    | Verified: <strong>{{ persona_status.captured_count }} / {{ persona_status.total_steps }}</strong>
+                </p>
+
+                <div class="pulse-workspace-12" style="margin-top: 10px;">
+                    <div class="pulse-col-7">
+                        <img class="persona-feed-frame" src="{{ url_for('phase1_bp.persona_live_feed') }}" alt="Persona Live Multi-Angle Guide">
+                        <div class="dashboard-actions" style="margin-top: 12px;">
+                            <form method="POST" action="{{ url_for('phase1_bp.persona_complete') }}">
+                                <button type="submit" class="p1-btn-teal">Save Verified 5-Angle Persona Enrolment</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('phase1_bp.persona_capture_step') }}">
+                                <button type="submit" class="p1-btn">Capture Current Angle Manually</button>
+                            </form>
+                            <a class="action-link" href="{{ url_for('phase1_bp.phase1_enrolment') }}">Refresh Step Status</a>
+                            <form method="POST" action="{{ url_for('phase1_bp.persona_stop') }}">
+                                <button type="submit" class="p1-btn-danger">Cancel Camera</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="pulse-col-5">
+                        <h3 style="margin-top:0;">Persona Pose Checklist</h3>
+                        <p class="cm-submeta" style="margin-bottom: 10px;">Hold each angle inside the oval on camera until the green ring locks all 5 angles, then click <strong>Refresh Step Status</strong> or <strong>Save</strong>.</p>
+                        <div class="persona-steps-list">
+                            {% for st in persona_status.steps %}
+                                <div class="persona-step-card {% if st.captured %}is-done{% elif st.active %}is-active{% endif %}">
+                                    <div>
+                                        <div style="font-weight:700; font-size:0.9rem;">{{ st.index }}. {{ st.title }}</div>
+                                        <div style="font-size:0.78rem; color:var(--muted);">{{ st.hint }}</div>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        {% if st.captured and st.meta.thumb %}
+                                            <img class="persona-step-thumb" src="{{ st.meta.thumb }}" alt="{{ st.title }}">
+                                        {% endif %}
+                                        {% if st.captured %}
+                                            <span class="status-pill status-ok">Verified</span>
+                                        {% elif st.active %}
+                                            <span class="status-pill status-warn">Next Pose</span>
+                                        {% else %}
+                                            <span class="status-pill status-muted">Pending</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <p>Enter student/volunteer details, confirm written consent, select camera (laptop webcam <code>0</code> or Phone IP Webcam URL), and start Persona 5-angle verification.</p>
+                <form method="POST" action="{{ url_for('phase1_bp.persona_start') }}">
+                    <div class="p1-grid">
+                        <div class="p1-field">
+                            <label for="personaPersonId">Person ID / PRN</label>
+                            <input id="personaPersonId" type="text" name="person_id" placeholder="e.g. 12612057" required>
+                        </div>
+                        <div class="p1-field">
+                            <label for="personaFullName">Full Name</label>
+                            <input id="personaFullName" type="text" name="full_name" placeholder="e.g. Samyak Pophali" required>
+                        </div>
+                        <div class="p1-field">
+                            <label for="personaRole">Role</label>
+                            <select id="personaRole" name="role">
+                                <option value="Student">Student</option>
+                                <option value="Volunteer">Volunteer (Student)</option>
+                                <option value="Faculty">Faculty</option>
+                                <option value="Staff">Authorized Staff</option>
+                            </select>
+                        </div>
+                        <div class="p1-field">
+                            <label for="personaCamSource">Camera Source (0, 1, or IP Webcam URL)</label>
+                            <input id="personaCamSource" type="text" name="camera_source" value="0" placeholder="0 or http://192.168.x.x:8080/video" required>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 14px;">
+                        <label style="display:block; margin-bottom:6px; font-weight:600;">
+                            <input type="checkbox" name="is_adult_confirmed" value="1" required>
+                            I confirm this person is an adult (18+) participating voluntarily.
+                        </label>
+                        <label style="display:block; margin-bottom:12px; font-weight:600;">
+                            <input type="checkbox" name="consent_given" value="1" required>
+                            Written informed consent has been obtained ({{ notice_version }}) and the non-biometric QR alternative was explained.
+                        </label>
+                        <button type="submit" class="p1-btn">Start Persona 5-Angle Verification (Left &middot; Right &middot; Up &middot; Down)</button>
+                    </div>
+                </form>
+            {% endif %}
+        </section>
+
+        <!-- 2. OFFLINE 5-ANGLE PERSONA PHOTO UPLOAD (NO CAMERA REQUIRED) -->
         <section class="dashboard-section">
-            <h2>1. Enrol Authorized Person / Adult Volunteer</h2>
+            <h2>2. Or Upload 5-Angle Persona Photos Directly</h2>
+            <p>Upload separate photos for <strong>Center, Left, Right, Up, and Down</strong> (or general reference photos) to generate multi-angle encrypted SFace embeddings without a live camera.</p>
             <form method="POST" action="{{ url_for('phase1_bp.phase1_enrolment') }}" enctype="multipart/form-data">
                 <div class="p1-grid">
                     <div class="p1-field">
@@ -65,28 +240,26 @@
                     <div class="p1-field">
                         <label for="role">Role</label>
                         <select id="role" name="role">
-                            <option value="Volunteer">Volunteer (Student)</option>
                             <option value="Student">Student</option>
+                            <option value="Volunteer">Volunteer (Student)</option>
                             <option value="Faculty">Faculty</option>
                             <option value="Staff">Authorized Staff</option>
                         </select>
                     </div>
                     <div class="p1-field">
-                        <label for="photos">Reference Face Photos (1–5 clear photos)</label>
+                        <label for="photos">Optional Extra Photos (Multiple)</label>
                         <input id="photos" type="file" name="photos" accept="image/*" multiple>
                     </div>
                 </div>
 
-                <div class="webcam-box">
-                    <strong>Or Capture Live Photo Using Browser Webcam:</strong>
-                    <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-                        <button type="button" class="action-link" onclick="startBrowserCam()">Open Browser Webcam</button>
-                        <button type="button" class="action-link" onclick="captureSnap()">Capture Snapshot</button>
-                        <span id="snapStatus" style="font-size:0.85rem; color:#475569;">No webcam snapshot captured yet.</span>
-                    </div>
-                    <video id="enrollVideo" width="320" height="240" autoplay playsinline style="display:none; margin-top:10px; border-radius:8px; border:1px solid #cbd5e1;"></video>
-                    <canvas id="enrollCanvas" width="320" height="240" style="display:none; margin-top:10px; border-radius:8px; border:1px solid #16a34a;"></canvas>
-                    <input type="hidden" id="webcamSnapshotInput" name="webcam_snapshot">
+                <div class="persona-upload-grid">
+                    {% for pose_key, pose_title, pose_hint in persona_poses %}
+                        <div class="persona-slot-box">
+                            <label for="photo_{{ pose_key }}">{{ loop.index }}. {{ pose_title }}</label>
+                            <p class="persona-slot-hint">{{ pose_hint }}</p>
+                            <input id="photo_{{ pose_key }}" type="file" name="photo_{{ pose_key }}" accept="image/*">
+                        </div>
+                    {% endfor %}
                 </div>
 
                 <div style="margin-top: 14px;">
@@ -98,13 +271,14 @@
                         <input type="checkbox" name="consent_given" value="1" required>
                         Written informed consent has been obtained ({{ notice_version }}) and the non-biometric QR alternative was explained.
                     </label>
-                    <button type="submit" class="p1-btn">Save Consent &amp; Encrypt Face Embeddings</button>
+                    <button type="submit" class="p1-btn">Save Consent &amp; Encrypt Multi-Angle Face Embeddings</button>
                 </div>
             </form>
         </section>
 
+        <!-- 3. ENROLLED IDENTITIES & CONSENT MANAGEMENT -->
         <section class="dashboard-section">
-            <h2>2. Enrolled Identities &amp; Consent Management</h2>
+            <h2>3. Enrolled Identities &amp; Consent Management</h2>
             {% if persons %}
                 <div class="table-wrap">
                     <table class="data-table">
@@ -121,9 +295,9 @@
                         <tbody>
                             {% for p in persons %}
                             <tr>
-                                <td><strong>{{ p.person_id }}</strong></td>
-                                <td>{{ p.full_name }} <div style="font-size:0.8rem; color:#475569;">{{ p.role }}</div></td>
-                                <td>{{ p.sample_count }} sample(s)</td>
+                                <td class="mono"><strong>{{ p.person_id }}</strong></td>
+                                <td>{{ p.full_name }} <div style="font-size:0.8rem; color:var(--muted);">{{ p.role }}</div></td>
+                                <td class="mono">{{ p.sample_count }} sample(s)</td>
                                 <td>
                                     {% if p.status == 'Active' and p.consent_given == 1 and not p.withdrawn_at %}
                                         <span class="p1-badge-active">Active Consent</span>
@@ -131,17 +305,17 @@
                                         <span class="p1-badge-withdrawn">Withdrawn</span>
                                     {% endif %}
                                 </td>
-                                <td style="font-size:0.84rem;">
+                                <td class="mono" style="font-size:0.82rem;">
                                     Given: {{ p.given_at or '-' }}<br>
                                     {% if p.withdrawn_at %}Withdrawn: {{ p.withdrawn_at }}{% endif %}
                                 </td>
                                 <td>
                                     {% if p.status == 'Active' %}
-                                        <form method="POST" action="{{ url_for('phase1_bp.withdraw_person_consent', person_id=p.person_id) }}" onsubmit="return confirm('Withdraw consent and immediately delete all face embeddings for {{ p.full_name }}?');">
+                                        <form method="POST" action="{{ url_for('phase1_bp.withdraw_person_consent', person_id=p.person_id) }}">
                                             <button type="submit" class="p1-btn-danger">Withdraw Consent &amp; Delete Embeddings</button>
                                         </form>
                                     {% else %}
-                                        <span style="font-size:0.82rem; color:#64748b;">Embeddings deleted</span>
+                                        <span style="font-size:0.82rem; color:var(--muted);">Embeddings deleted</span>
                                     {% endif %}
                                 </td>
                             </tr>
@@ -150,37 +324,11 @@
                     </table>
                 </div>
             {% else %}
-                <p>No consented persons enrolled yet. Add your first volunteer above.</p>
+                <p>No consented persons enrolled yet. Start Persona 5-Angle Verification above.</p>
             {% endif %}
         </section>
     </div>
 
-    <script>
-        let camStream = null;
-        async function startBrowserCam() {
-            const vid = document.getElementById("enrollVideo");
-            try {
-                camStream = await navigator.mediaDevices.getUserMedia({ video: true });
-                vid.srcObject = camStream;
-                vid.style.display = "inline-block";
-                document.getElementById("snapStatus").textContent = "Webcam ready — click Capture Snapshot.";
-            } catch (err) {
-                document.getElementById("snapStatus").textContent = "Camera unavailable: " + err.message;
-            }
-        }
-        function captureSnap() {
-            const vid = document.getElementById("enrollVideo");
-            const canvas = document.getElementById("enrollCanvas");
-            if (!camStream) {
-                alert("Click Open Browser Webcam first.");
-                return;
-            }
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
-            canvas.style.display = "inline-block";
-            document.getElementById("webcamSnapshotInput").value = canvas.toDataURL("image/jpeg", 0.92);
-            document.getElementById("snapStatus").textContent = "Snapshot captured and ready to enrol.";
-        }
-    </script>
+    {% include '_pulse_shell_end.html' %}
 </body>
 </html>

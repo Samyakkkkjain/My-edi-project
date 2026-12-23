@@ -3,10 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Event Registration</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Student Event Registration | VIT Pune Pulse</title>
+    {% include '_pulse_head.html' %}
 </head>
 <body>
+    {% set pulse_title = 'Student Event Registration' %}
+    {% set pulse_subtitle = 'VIT Pune Pulse (Vishwakarandak) · Campus Events Portal' %}
+    {% set pulse_primary_href = url_for('my_registrations') %}
+    {% set pulse_primary_label = 'My QR Tickets' %}
+    {% set pulse_primary_icon = 'qr_code_2' %}
+    {% include '_pulse_shell_start.html' %}
     <header class="site-header">
         <div class="header-inner">
             <div class="brand">
@@ -120,5 +126,6 @@
     <footer class="site-footer">
         <p>Campus Events Office · Student Event Registration</p>
     </footer>
+    {% include '_pulse_shell_end.html' %}
 </body>
 </html>

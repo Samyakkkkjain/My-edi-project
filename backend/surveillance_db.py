@@ -263,6 +263,7 @@ def enroll_person_with_consent(
     role: str,
     embeddings: List[Tuple[str, np.ndarray]],
     actor: str = "admin",
+    replace_existing: bool = False,
 ) -> None:
     """Create/update an adult volunteer person record, consent record, and encrypted embeddings."""
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -297,6 +298,9 @@ def enroll_person_with_consent(
             """,
             (person_id, CONSENT_PURPOSE, CONSENT_NOTICE_VERSION, now, NON_BIOMETRIC_ALT),
         )
+
+    if replace_existing:
+        connection.execute("DELETE FROM face_embeddings WHERE person_id = ?", (person_id,))
 
     for label, vec in embeddings:
         connection.execute(

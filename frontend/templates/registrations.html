@@ -5,17 +5,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Registrations</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Student Registrations | VIT Pune Pulse</title>
+    {% include '_pulse_head.html' %}
 </head>
 <body>
+    {% set pulse_title = 'Registered Students' %}
+    {% set pulse_subtitle = 'VIT Pune Pulse · Complete Student Event Roster' %}
+    {% set pulse_primary_href = url_for('attendance_report') %}
+    {% set pulse_primary_label = 'Attendance Report' %}
+    {% set pulse_primary_icon = 'fact_check' %}
+    {% include '_pulse_shell_start.html' %}
 
-    <header>
-        <h1>Student Registrations</h1>
-        <p>List of successfully registered students.</p>
-    </header>
-
-    <main>
+    <div class="container dashboard-container">
+        <div class="dashboard-heading">
+            <p class="eyebrow">Event Roster</p>
+            <h1>Student Registrations</h1>
+            <p>List of successfully registered students.</p>
+        </div>
 
         {% if students %}
 
@@ -55,7 +61,7 @@
         <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
 
 
-    </main>
-
+    </div>
+    {% include '_pulse_shell_end.html' %}
 </body>
 </html>

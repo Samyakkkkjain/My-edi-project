@@ -1,0 +1,120 @@
+<div class="pulse-shell">
+    <input type="checkbox" id="pulseNavToggle" class="pulse-nav-toggle" aria-hidden="true">
+    <label for="pulseNavToggle" class="pulse-backdrop" aria-label="Close navigation"></label>
+
+    <aside id="pulseRail" class="pulse-rail" aria-label="Primary Navigation">
+        <div class="pulse-emblem">
+            <div class="pulse-emblem-mark" aria-hidden="true">VP</div>
+            <div class="pulse-emblem-text">
+                <p class="pulse-emblem-title">VIT Pune Pulse</p>
+                <p class="pulse-emblem-sub">Vishwakarandak Ops</p>
+            </div>
+            <label for="pulseNavToggle" class="pulse-drawer-close" aria-label="Close navigation">
+                <span class="material-symbols-outlined">close</span>
+            </label>
+        </div>
+
+        <nav class="pulse-nav">
+            <div class="pulse-nav-label">Operations</div>
+
+            <a class="pulse-nav-link {% if request.path.startswith('/admin-crowd-monitoring') or request.path.startswith('/admin-phase1') or request.path.startswith('/admin-dashboard') or request.path.startswith('/admin-login') %}is-active{% endif %}"
+               href="{{ url_for('crowd_dashboard') }}">
+                <span class="material-symbols-outlined">monitoring</span>
+                <span>Admin &amp; AI Crowd</span>
+            </a>
+            <div class="pulse-nav-sub">
+                <a class="{% if request.path == '/admin-dashboard' %}is-active{% endif %}" href="{{ url_for('admin_dashboard') }}">Admin Overview</a>
+                <a class="{% if request.path == '/admin-crowd-monitoring' %}is-active{% endif %}" href="{{ url_for('crowd_dashboard') }}">Live Crowd &amp; Heatmaps</a>
+                <a class="{% if request.path.startswith('/admin-crowd-monitoring/fest-tracking') %}is-active{% endif %}" href="{{ url_for('fest_bp.fest_tracking_dashboard') }}">Fest Entry Tracking</a>
+                <a class="{% if request.path == '/admin-phase1' %}is-active{% endif %}" href="{{ url_for('phase1_bp.phase1_dashboard') }}">Face Attendance &amp; Alerts</a>
+                <a class="{% if request.path == '/admin-phase1/enrolment' %}is-active{% endif %}" href="{{ url_for('phase1_bp.phase1_enrolment') }}">Consent &amp; Enrolment</a>
+            </div>
+
+            <a class="pulse-nav-link {% if request.path == '/' or request.path.startswith('/my-') or request.path.startswith('/verify-') or request.path.startswith('/ticket') or request.path == '/success' %}is-active{% endif %}"
+               href="{{ url_for('index') }}">
+                <span class="material-symbols-outlined">how_to_reg</span>
+                <span>Student Registration</span>
+            </a>
+            <div class="pulse-nav-sub">
+                <a class="{% if request.path == '/' %}is-active{% endif %}" href="{{ url_for('index') }}">Register for Event</a>
+                <a class="{% if request.path.startswith('/my-') %}is-active{% endif %}" href="{{ url_for('my_registrations') }}">My Tickets &amp; QR</a>
+            </div>
+
+            <a class="pulse-nav-link {% if request.path.startswith('/volunteer') %}is-active{% endif %}"
+               href="{{ url_for('volunteer_scanner') }}">
+                <span class="material-symbols-outlined">qr_code_scanner</span>
+                <span>Volunteer QR Scan</span>
+            </a>
+
+            <a class="pulse-nav-link {% if request.path.startswith('/manage-events') or request.path.startswith('/create-event') or request.path.startswith('/attendance-report') or request.path == '/registrations' %}is-active{% endif %}"
+               href="{{ url_for('manage_events') }}">
+                <span class="material-symbols-outlined">event_note</span>
+                <span>Campus Events</span>
+            </a>
+            <div class="pulse-nav-sub">
+                <a class="{% if request.path == '/manage-events' %}is-active{% endif %}" href="{{ url_for('manage_events') }}">Manage Events</a>
+                <a class="{% if request.path == '/create-event' %}is-active{% endif %}" href="{{ url_for('create_event') }}">+ Create Event</a>
+                <a class="{% if request.path == '/attendance-report' %}is-active{% endif %}" href="{{ url_for('attendance_report') }}">Attendance Report</a>
+                <a class="{% if request.path == '/registrations' %}is-active{% endif %}" href="{{ url_for('registrations') }}">Registered Students</a>
+            </div>
+        </nav>
+
+        <div class="pulse-rail-footer">
+            <div class="pulse-cam-status">
+                <span class="pulse-dot {% if live_status is defined and live_status.running %}is-live{% endif %}"></span>
+                <div class="pulse-cam-meta">
+                    <p class="pulse-cam-title">AI Camera Engine</p>
+                    <p class="pulse-cam-sub">
+                        {% if live_status is defined and live_status.running %}
+                            LIVE &bull; {{ live_status.zone_code }} ({{ live_status.person_count or live_status.current_count or 0 }})
+                        {% else %}
+                            Standby &bull; YOLOv8 + SFace
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="pulse-main">
+        <header class="pulse-topbar">
+            <div class="pulse-topbar-left">
+                <label for="pulseNavToggle" class="pulse-menu-btn" aria-label="Open menu">
+                    <span class="material-symbols-outlined">menu</span>
+                </label>
+                <div>
+                    <h2 class="pulse-topbar-title">{{ pulse_title|default('VIT Pune Pulse — Vishwakarandak') }}</h2>
+                    <p class="pulse-topbar-sub">{{ pulse_subtitle|default('Academic Event Operations & AI Crowd Intelligence') }}</p>
+                </div>
+            </div>
+
+            <div class="pulse-topbar-actions">
+                <details class="pulse-gate-dropdown">
+                    <summary class="pulse-gate-select">
+                        <span class="material-symbols-outlined">location_on</span>
+                        <span>Campus / Gate Focus</span>
+                        <span class="material-symbols-outlined">expand_more</span>
+                    </summary>
+                    <div class="pulse-gate-menu">
+                        <a href="{{ url_for('crowd_dashboard') }}">All Campus Zones</a>
+                        <a href="{{ url_for('crowd_dashboard', zone_code='G01') }}">G01 &middot; Main Gate Entrance</a>
+                        <a href="{{ url_for('crowd_dashboard', zone_code='G02') }}">G02 &middot; Main Gate Exit</a>
+                        <a href="{{ url_for('crowd_dashboard', zone_code='B1-F1') }}">B1-F1 &middot; Desh Building</a>
+                        <a href="{{ url_for('crowd_dashboard', zone_code='B2-A1') }}">B2-A1 &middot; New Audi (AIDS)</a>
+                        <a href="{{ url_for('crowd_dashboard', zone_code='B3-L1') }}">B3-L1 &middot; Central Library</a>
+                        <a href="{{ url_for('crowd_dashboard', zone_code='C01') }}">C01 &middot; Main Canteen</a>
+                        <a href="{{ url_for('crowd_dashboard', zone_code='AUD01') }}">AUD01 &middot; Original Auditorium</a>
+                    </div>
+                </details>
+                <a class="pulse-icon-btn" href="{{ request.full_path if request.query_string else request.path }}" title="Refresh">
+                    <span class="material-symbols-outlined">refresh</span>
+                    <span>Refresh</span>
+                </a>
+                <a class="pulse-primary-btn" href="{{ pulse_primary_href|default(url_for('crowd_dashboard')) }}">
+                    <span class="material-symbols-outlined">{{ pulse_primary_icon|default('videocam') }}</span>
+                    <span>{{ pulse_primary_label|default('AI Crowd Monitor') }}</span>
+                </a>
+            </div>
+        </header>
+
+        <div class="pulse-content">

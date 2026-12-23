@@ -4,45 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VIT Admin Attendance Report</title>
+    <title>VIT Admin Attendance Report | VIT Pune Pulse</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    {% include '_pulse_head.html' %}
 
     <style>
         .report-stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin: 25px 0;
-        }
-
-        .report-card {
-            background: #eff6ff;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        .report-card h1 {
-            margin: 5px 0;
-            color: #1d4ed8;
-        }
-
-        .report-card.present {
-            background: #dcfce7;
-        }
-
-        .report-card.present h1 {
-            color: #15803d;
-        }
-
-        .report-card.absent {
-            background: #fee2e2;
-        }
-
-        .report-card.absent h1 {
-            color: #b91c1c;
+            margin: 18px 0;
         }
 
         .table-wrapper {
@@ -96,8 +64,14 @@
 </head>
 
 <body>
+    {% set pulse_title = 'Admin Attendance Report' %}
+    {% set pulse_subtitle = 'Event Check-In Summary & Student Attendance Roster' %}
+    {% set pulse_primary_href = url_for('volunteer_scanner') %}
+    {% set pulse_primary_label = 'QR Scanner' %}
+    {% set pulse_primary_icon = 'qr_code_scanner' %}
+    {% include '_pulse_shell_start.html' %}
 
-<div class="container">
+<div class="container dashboard-container">
 
     <h1>Admin Attendance Report</h1>
     <p>VIT Student Event Registration System</p>
@@ -215,6 +189,6 @@
     </div>
 
 </div>
-
+{% include '_pulse_shell_end.html' %}
 </body>
 </html>

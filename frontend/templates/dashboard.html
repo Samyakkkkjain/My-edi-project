@@ -3,10 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VIT Admin Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>VIT Admin Dashboard | VIT Pune Pulse</title>
+    {% include '_pulse_head.html' %}
 </head>
 <body>
+    {% set pulse_title = 'Admin Operations Dashboard' %}
+    {% set pulse_subtitle = 'VIT Pune Pulse (Vishwakarandak) · Event & AI Surveillance Command' %}
+    {% set pulse_primary_href = url_for('crowd_dashboard') %}
+    {% set pulse_primary_label = 'Open AI Crowd' %}
+    {% set pulse_primary_icon = 'monitoring' %}
+    {% include '_pulse_shell_start.html' %}
+
     <div class="container dashboard-container">
         <div class="dashboard-heading">
             <p class="eyebrow">VIT Administration</p>
@@ -79,5 +86,6 @@
             <a href="{{ url_for('admin_logout') }}">Logout</a>
         </div>
     </div>
+    {% include '_pulse_shell_end.html' %}
 </body>
 </html>

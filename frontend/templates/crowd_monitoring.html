@@ -3,26 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Crowd Monitoring | VIT</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>AI Crowd Monitoring | VIT Pune Pulse</title>
+    {% include '_pulse_head.html' %}
     <style>
         .cm-grid-2 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 18px;
-            margin-top: 14px;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
         }
         .cm-form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
             margin-top: 12px;
         }
         .cm-field label {
             display: block;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 700;
-            color: #0b2545;
+            color: var(--ink);
             margin-bottom: 5px;
         }
         .cm-field input[type="text"],
@@ -31,11 +31,11 @@
         .cm-field input[type="file"],
         .cm-field select {
             width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 9px;
-            font-size: 0.92rem;
-            background: #fff;
+            padding: 9px 11px;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            font-size: 0.88rem;
+            background: var(--surface);
             box-sizing: border-box;
         }
         .cm-checkbox-row {
@@ -43,31 +43,31 @@
             align-items: center;
             gap: 8px;
             margin-top: 8px;
-            font-size: 0.88rem;
-            color: #1e293b;
+            font-size: 0.85rem;
+            color: var(--ink-secondary);
         }
         .cm-alert {
-            padding: 12px 16px;
+            padding: 11px 15px;
             border-radius: 10px;
             margin-bottom: 16px;
             font-weight: 600;
+            border: 1px solid transparent;
         }
         .cm-alert-ok {
-            background: #dcfce7;
-            color: #166534;
-            border-left: 4px solid #16a34a;
+            background: var(--ok-bg);
+            color: var(--ok-ink);
+            border-color: var(--ok-border);
         }
         .cm-alert-err {
-            background: #fee2e2;
-            color: #991b1b;
-            border-left: 4px solid #dc2626;
+            background: var(--crit-bg);
+            color: var(--crit-ink);
+            border-color: var(--crit-border);
         }
         .cm-chart-card {
-            background: #ffffff;
-            border: 1px solid #dce6f2;
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 12px;
             padding: 12px;
-            box-shadow: 0 2px 8px rgba(11, 37, 69, 0.05);
         }
         .cm-chart-card img {
             width: 100%;
@@ -80,7 +80,7 @@
             width: 100vw;
             height: 100vh;
             padding: 16px;
-            background: #07111f;
+            background: #0f172a;
             border: 0;
             border-radius: 0;
             display: flex;
@@ -93,54 +93,45 @@
             height: 0;
             object-fit: contain;
         }
-        .cm-badge {
-            display: inline-block;
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
-        }
-        .cm-badge-Low { background: #dcfce7; color: #166534; }
-        .cm-badge-Moderate { background: #dbeafe; color: #1e40af; }
-        .cm-badge-High { background: #ffedd5; color: #9a3412; }
-        .cm-badge-Critical { background: #fee2e2; color: #991b1b; }
         .cm-btn-sm {
-            display: inline-block;
-            padding: 6px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
             border-radius: 7px;
-            font-size: 0.8rem;
-            font-weight: 700;
+            font-size: 0.78rem;
+            font-weight: 600;
             text-decoration: none;
-            border: 1px solid #c5d8ea;
-            background: #eaf3fa;
-            color: #0b2545;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--ink-secondary);
             cursor: pointer;
             margin: 2px 0;
         }
-        .cm-btn-sm:hover { background: #d6e8f6; }
+        .cm-btn-sm:hover { background: var(--surface-subtle); color: var(--cobalt); text-decoration: none; }
         .cm-btn-danger {
-            background: #fef2f2;
-            border-color: #fecaca;
-            color: #991b1b;
+            background: var(--crit-bg);
+            border-color: var(--crit-border);
+            color: var(--crit-ink);
         }
-        .cm-btn-danger:hover { background: #fee2e2; }
+        .cm-btn-danger:hover { background: #fecaca; color: var(--crit-ink); }
         .cm-btn-primary {
-            padding: 11px 20px;
-            border: 0;
-            border-radius: 10px;
-            background: linear-gradient(180deg, #2f6fad, #1d4e89);
+            padding: 10px 18px;
+            border: 1px solid var(--cobalt);
+            border-radius: 8px;
+            background: var(--cobalt);
             color: #fff;
-            font-weight: 700;
-            font-size: 0.94rem;
+            font-weight: 600;
+            font-size: 0.9rem;
             cursor: pointer;
         }
-        .cm-btn-primary:hover { background: #0b2545; }
+        .cm-btn-primary:hover { background: var(--cobalt-hover); }
         .cm-btn-primary:disabled { opacity: 0.65; cursor: wait; }
         .cm-modal {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(7, 24, 46, 0.72);
+            background: rgba(15, 23, 42, 0.72);
             z-index: 1000;
             align-items: center;
             justify-content: center;
@@ -149,11 +140,11 @@
         .cm-modal.open { display: flex; }
         .cm-modal-box {
             background: #fff;
-            border-radius: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
             max-width: 860px;
             width: 100%;
             padding: 18px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
         }
         .cm-modal-box img {
             width: 100%;
@@ -161,25 +152,28 @@
             border-radius: 8px;
         }
         .cm-submeta {
-            font-size: 0.8rem;
-            color: #475569;
+            font-size: 0.78rem;
+            color: var(--muted);
             margin-top: 3px;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
         }
     </style>
 </head>
 <body>
-    <div class="container dashboard-container">
-        <div class="dashboard-heading">
-            <p class="eyebrow">VIT Campus Intelligence (YOLO Powered)</p>
-            <h1>AI Crowd Monitoring & Analytics</h1>
-            <p>Upload recorded campus videos by building & region, analyse crowd density & movement with YOLO, compare locations, and export PDF reports.</p>
-        </div>
+    {% set pulse_title = 'AI Crowd Monitoring & Analytics' %}
+    {% set pulse_subtitle = 'Live YOLOv8 + SFace Monitoring · Vishwakarandak Campus Operations' %}
+    {% set pulse_primary_href = url_for('crowd_bp.download_daily_pdf') ~ (('?' ~ query_str) if query_str else '') %}
+    {% set pulse_primary_label = 'Complete Day PDF' %}
+    {% set pulse_primary_icon = 'picture_as_pdf' %}
+    {% include '_pulse_shell_start.html' %}
 
-        <div class="dashboard-actions page-actions">
-            <a class="action-link" href="{{ url_for('admin_dashboard') }}">Back to Admin Dashboard</a>
+    <div class="container dashboard-container">
+        <div class="dashboard-actions page-actions" style="margin-top: 0;">
+            <a class="action-link" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
             <a class="action-link action-link-primary" href="{{ url_for('fest_bp.fest_tracking_dashboard') }}">Fest Registered vs. Unregistered Entry</a>
             <a class="action-link" href="{{ url_for('phase1_bp.phase1_dashboard') }}">Phase 1 Security &amp; Face Attendance</a>
-            <a class="action-link action-link-primary" href="{{ url_for('crowd_bp.download_daily_pdf') }}{% if query_str %}?{{ query_str }}{% endif %}">
+            <a class="action-link" href="{{ url_for('crowd_bp.download_daily_pdf') }}{% if query_str %}?{{ query_str }}{% endif %}">
                 Download Complete Day PDF Report
             </a>
         </div>
@@ -191,8 +185,36 @@
             <div class="cm-alert cm-alert-err">{{ error }}</div>
         {% endif %}
 
+        <!-- 4-COLUMN KPI SUMMARY STRIP -->
+        <section class="dashboard-section" style="margin-top: 8px;">
+            <div class="dashboard-stats" style="margin-top: 0;">
+                <div class="stat-card">
+                    <h3>Deduplicated Occupancy</h3>
+                    <p class="stat-number">{{ summary.deduplicated_occupancy }}</p>
+                    <p class="cm-submeta">Overlap groups merged: {{ summary.overlap_clusters_merged }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Cross-Video Detections</h3>
+                    <p class="stat-number">{{ summary.raw_video_detections }}</p>
+                    <p class="cm-submeta">Non-unique sum across {{ summary.total_videos }} video(s)</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Max Observed Crowd</h3>
+                    <p class="stat-number">{{ summary.max_observed_crowd }}</p>
+                    <p class="cm-submeta">{{ summary.peak_location }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Overall Peak Density</h3>
+                    <p class="stat-number">{{ summary.overall_density }}</p>
+                    <p class="cm-submeta">{{ summary.moving_total }} moving / {{ summary.stationary_total }} stationary</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 12-COLUMN PRIMARY WORKSPACE (LIVE CAMERA + VIDEO UPLOAD) -->
+        <div class="pulse-workspace-12">
         <!-- 0. LIVE HARDWARE CAMERA STREAM (FACE RECOGNITION + UNIQUE CROWD COUNT + HIGH-QUALITY HEATMAP) -->
-        <section class="dashboard-section" style="border: 1px solid #bfdbfe; background: #f8fbff; padding: 18px; border-radius: 12px;">
+        <section class="dashboard-section pulse-col-7" style="margin-top: 0; border: 1px solid var(--cobalt-soft); background: var(--surface-tint); padding: 18px; border-radius: 12px;">
             <h2>0. Live Hardware Camera — Face Recognition, Unique Crowd Count &amp; Heatmap</h2>
             <p>Connect a laptop/USB webcam (<code>0</code> or <code>1</code>) or smartphone IP Webcam (<code>http://&lt;phone-ip&gt;:8080/video</code>). Recognizes <strong>Registered (Green)</strong> vs. <strong>Unregistered (Red)</strong>, counts each repeat person <strong>once only</strong>, saves unregistered snapshots, and generates a <strong>high-quality heatmap</strong> on Stop.</p>
 
@@ -257,7 +279,7 @@
         </section>
 
         <!-- 1. VIDEO UPLOAD & YOLO ANALYSIS -->
-        <section class="dashboard-section">
+        <section class="dashboard-section pulse-col-5" style="margin-top: 0;">
             <h2>1. Upload Campus Video for YOLO Analysis</h2>
             <p>Select the campus building and specific region. Original uploaded videos are <strong>deleted immediately</strong> after YOLO processing; only counts, heatmaps, timestamps, and reports are retained.</p>
 
@@ -323,6 +345,7 @@
                 </div>
             </form>
         </section>
+        </div><!-- /.pulse-workspace-12 -->
 
         <!-- 2. ADMIN DASHBOARD FILTERS -->
         <section class="dashboard-section">
@@ -388,32 +411,9 @@
             </form>
         </section>
 
-        <!-- 3. OVERVIEW KPIs & DOUBLE-COUNTING PREVENTION -->
+        <!-- 3. DOUBLE-COUNTING PREVENTION NOTICE -->
         <section class="dashboard-section">
-            <h2>3. Monitoring Overview</h2>
-            <div class="dashboard-stats">
-                <div class="stat-card">
-                    <h3>Deduplicated Occupancy</h3>
-                    <p class="stat-number">{{ summary.deduplicated_occupancy }}</p>
-                    <p class="cm-submeta">Overlap groups merged: {{ summary.overlap_clusters_merged }}</p>
-                </div>
-                <div class="stat-card">
-                    <h3>Cross-Video Detections</h3>
-                    <p class="stat-number">{{ summary.raw_video_detections }}</p>
-                    <p class="cm-submeta">Non-unique sum across {{ summary.total_videos }} video(s)</p>
-                </div>
-                <div class="stat-card">
-                    <h3>Max Observed Crowd</h3>
-                    <p class="stat-number">{{ summary.max_observed_crowd }}</p>
-                    <p class="cm-submeta">{{ summary.peak_location }}</p>
-                </div>
-                <div class="stat-card">
-                    <h3>Overall Peak Density</h3>
-                    <p class="stat-number">{{ summary.overall_density }}</p>
-                    <p class="cm-submeta">{{ summary.moving_total }} moving / {{ summary.stationary_total }} stationary</p>
-                </div>
-            </div>
-
+            <h2>3. Data Handling &amp; Double-Counting Prevention</h2>
             <div class="notice-panel">
                 <strong>Double-Counting Prevention & Privacy Rule</strong>
                 <p>
@@ -678,5 +678,6 @@
         }, 1200);
         {% endif %}
     </script>
+    {% include '_pulse_shell_end.html' %}
 </body>
 </html>

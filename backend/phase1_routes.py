@@ -35,6 +35,7 @@ from werkzeug.utils import secure_filename
 
 from face_pipeline import extract_best_face_embedding, run_phase1_clip_analysis
 from live_camera import LIVE_CAMERA
+from persona_enrolment import PERSONA_POSES, PERSONA_SESSION
 from surveillance_db import (
     ALERT_SNAPSHOTS_DIR,
     CONSENT_NOTICE_VERSION,
@@ -183,7 +184,28 @@ def phase1_enrolment():
                 )
 
             extracted: List[Any] = []
-            # 1. Process uploaded photos
+            # 1. Process 5 Persona multi-angle upload slots (Center, Left, Right, Up, Down)
+            persona_slots_uploaded = 0
+            for pose_key, pose_title, _ in PERSONA_POSES:
+                slot_file = request.files.get(f"photo_{pose_key}")
+                if not slot_file or not slot_file.filename:
+                    continue
+                raw = np.frombuffer(slot_file.read(), dtype=np.uint8)
+                img = cv2.imdecode(raw, cv2.IMREAD_COLOR)
+                if img is None:
+                    continue
+                vec = extract_best_face_embedding(img)
+                if vec is None:
+                    return redirect(
+                        url_for(
+                            "phase1_bp.phase1_enrolment",
+                            err=f"No clear face detected in '{pose_title}' photo. Please upload a clear well-lit photo.",
+                        )
+                    )
+                extracted.append((f"persona_{pose_key}", vec))
+                persona_slots_uploaded += 1
+
+            # 2. Process general multi-photo uploads (backward compatible)
             for photo in photos:
                 if not photo or not photo.filename:
                     continue
@@ -195,7 +217,7 @@ def phase1_enrolment():
                 if vec is not None:
                     extracted.append((secure_filename(photo.filename) or "upload.jpg", vec))
 
-            # 2. Optional browser webcam base64 snapshot
+            # 3. Optional base64 snapshot (legacy compatibility)
             if webcam_data_url and "," in webcam_data_url:
                 try:
                     b64_part = webcam_data_url.split(",", 1)[1]
@@ -212,7 +234,7 @@ def phase1_enrolment():
                 return redirect(
                     url_for(
                         "phase1_bp.phase1_enrolment",
-                        err="No clear face detected in the provided photo(s). Please upload a well-lit front-facing photo.",
+                        err="No clear face detected in the provided photo(s). Please capture all 5 Persona angles or upload clear photos.",
                     )
                 )
 
@@ -223,6 +245,7 @@ def phase1_enrolment():
                 role=role,
                 embeddings=extracted,
                 actor="admin",
+                replace_existing=(persona_slots_uploaded >= 5),
             )
             return redirect(
                 url_for(
@@ -259,12 +282,90 @@ def phase1_enrolment():
     return render_template(
         "phase1_enrolment.html",
         persons=persons,
+        persona_status=PERSONA_SESSION.get_status(),
+        persona_poses=PERSONA_POSES,
         consent_purpose=CONSENT_PURPOSE,
         notice_version=CONSENT_NOTICE_VERSION,
         non_biometric_alt=NON_BIOMETRIC_ALT,
         message=request.args.get("msg", "").strip(),
         error=request.args.get("err", "").strip(),
     )
+
+
+@phase1_bp.route("/admin-phase1/enrolment/persona/start", methods=["POST"])
+def persona_start():
+    auth = _require_admin()
+    if auth is not None:
+        return auth
+
+    person_id = request.form.get("person_id", "").strip()
+    full_name = request.form.get("full_name", "").strip()
+    role = request.form.get("role", "Student").strip() or "Student"
+    camera_source = request.form.get("camera_source", "0").strip() or "0"
+    is_adult = request.form.get("is_adult_confirmed")
+    consent_ok = request.form.get("consent_given")
+
+    if not person_id or not full_name:
+        return redirect(url_for("phase1_bp.phase1_enrolment", err="Person ID / PRN and Full Name are required for Persona verification."))
+    if not is_adult or not consent_ok:
+        return redirect(
+            url_for(
+                "phase1_bp.phase1_enrolment",
+                err="Informed written consent and adult confirmation (18+) are mandatory before biometric capture.",
+            )
+        )
+
+    ok, msg = PERSONA_SESSION.start_session(
+        person_id=person_id,
+        full_name=full_name,
+        role=role,
+        camera_source=camera_source,
+    )
+    return redirect(url_for("phase1_bp.phase1_enrolment", msg=msg if ok else "", err="" if ok else msg))
+
+
+@phase1_bp.route("/admin-phase1/enrolment/persona/feed")
+def persona_live_feed():
+    auth = _require_admin()
+    if auth is not None:
+        return auth
+    return Response(
+        PERSONA_SESSION.mjpeg_generator(),
+        mimetype="multipart/x-mixed-replace; boundary=frame",
+    )
+
+
+@phase1_bp.route("/admin-phase1/enrolment/persona/capture-step", methods=["POST"])
+def persona_capture_step():
+    auth = _require_admin()
+    if auth is not None:
+        return auth
+    ok, msg = PERSONA_SESSION.capture_current_step()
+    return redirect(url_for("phase1_bp.phase1_enrolment", msg=msg if ok else "", err="" if ok else msg))
+
+
+@phase1_bp.route("/admin-phase1/enrolment/persona/complete", methods=["POST"])
+def persona_complete():
+    auth = _require_admin()
+    if auth is not None:
+        return auth
+
+    conn = _GET_DB_FN()
+    try:
+        ensure_phase1_schema(conn)
+        ok, msg, _ = PERSONA_SESSION.complete_and_save(conn, actor="admin")
+    finally:
+        conn.close()
+    return redirect(url_for("phase1_bp.phase1_enrolment", msg=msg if ok else "", err="" if ok else msg))
+
+
+@phase1_bp.route("/admin-phase1/enrolment/persona/stop", methods=["POST"])
+def persona_stop():
+    auth = _require_admin()
+    if auth is not None:
+        return auth
+    PERSONA_SESSION.stop_session()
+    return redirect(url_for("phase1_bp.phase1_enrolment", msg="Persona camera stopped."))
 
 
 @phase1_bp.route("/admin-phase1/withdraw/<person_id>", methods=["POST"])

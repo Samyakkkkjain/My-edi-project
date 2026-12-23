@@ -4,45 +4,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Volunteer QR Scanner | VIT</title>
+    <title>Volunteer QR Scanner | VIT Pune Pulse</title>
 
+    {% include '_pulse_head.html' %}
     <script src="https://unpkg.com/html5-qrcode"></script>
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f3f4f6;
-            margin: 0;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 30px auto;
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-
-        h1 {
-            color: #172554;
-        }
-
         .instructions {
-            color: #555;
-            font-size: 14px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 14px;
         }
-
-        /* Attendance Dashboard */
 
         .attendance-dashboard {
-            background: #ffffff;
-            padding: 22px;
-            margin: 25px auto;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            padding: 18px;
             border-radius: 12px;
             text-align: left;
+        }
             box-shadow: 0 3px 12px rgba(0,0,0,0.08);
         }
 
@@ -154,85 +134,90 @@
 </head>
 
 <body>
+    {% set pulse_title = 'Volunteer QR Scanner' %}
+    {% set pulse_subtitle = 'Live Entrance Check-In Viewfinder & Event Roster Counts' %}
+    {% set pulse_primary_href = url_for('attendance_report') %}
+    {% set pulse_primary_label = 'Attendance Report' %}
+    {% set pulse_primary_icon = 'fact_check' %}
+    {% include '_pulse_shell_start.html' %}
 
-<div class="container">
+<div class="container dashboard-container">
 
-    <h1>Volunteer QR Scanner</h1>
-
-    <p class="instructions">
-        Scan the student's event ticket QR code to mark attendance.
-    </p>
-
-    <!-- Attendance Dashboard -->
-
-    <div class="attendance-dashboard">
-
-        <h2>Attendance Dashboard</h2>
-
-        <div class="attendance-stats">
-
-            <div class="stat-card">
-                <h3 id="totalRegistered">{{ total_registered }}</h3>
-                <p>Total Registered</p>
-            </div>
-
-            <div class="stat-card">
-                <h3 id="totalScanned">{{ total_scanned }}</h3>
-                <p>Students Scanned</p>
-            </div>
-
-            <div class="stat-card">
-                <h3 id="remaining">{{ remaining }}</h3>
-                <p>Remaining</p>
-            </div>
-
-        </div>
-
-        <h3>Event-wise Attendance</h3>
-
-        <div id="eventStats">
-
-            {% for event in event_stats %}
-
-                <div class="event-attendance">
-
-                    <h4>{{ event.event_name }}</h4>
-
-                    <p>
-                        <span>{{ event.total_scanned }}</span>
-                        /
-                        <span>{{ event.total_registered }}</span>
-                        students scanned
-                    </p>
-
-                    <progress
-                        value="{{ event.total_scanned }}"
-                        max="{{ event.total_registered }}">
-                    </progress>
-
-                </div>
-
-            {% else %}
-
-                <p>No student registrations yet.</p>
-
-            {% endfor %}
-
-        </div>
-
-        <p class="refresh-info">
-            Attendance refreshes automatically every 10 seconds.
-        </p>
-
+    <div class="dashboard-heading">
+        <p class="eyebrow">Gate Check-In</p>
+        <h1>Volunteer QR Scanner</h1>
+        <p class="instructions">Scan the student's event ticket QR code to mark attendance.</p>
     </div>
 
-    <!-- QR Scanner -->
+    <!-- 4-Column KPI Summary Strip -->
+    <div class="attendance-stats">
+        <div class="stat-card">
+            <p style="margin:0 0 6px; font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--muted);">Total Registered</p>
+            <h3 id="totalRegistered">{{ total_registered }}</h3>
+        </div>
 
-    <h2>Scan Student QR Ticket</h2>
+        <div class="stat-card">
+            <p style="margin:0 0 6px; font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--muted);">Students Scanned</p>
+            <h3 id="totalScanned" style="color:var(--ok-ink);">{{ total_scanned }}</h3>
+        </div>
 
-    <div id="reader"></div>
+        <div class="stat-card">
+            <p style="margin:0 0 6px; font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--muted);">Remaining</p>
+            <h3 id="remaining" style="color:var(--warn-ink);">{{ remaining }}</h3>
+        </div>
 
-    <div id="result"></div>
+        <div class="stat-card">
+            <p style="margin:0 0 6px; font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--muted);">Scanner Engine</p>
+            <h3 style="color:var(--teal); font-size:1.35rem;">QR Active</h3>
+        </div>
+    </div>
+
+    <!-- 12-Column Workspace Split -->
+    <div class="pulse-workspace-12">
+        <section class="dashboard-section pulse-col-7" style="margin-top:0;">
+            <h2>Scan Student QR Ticket</h2>
+            <div id="reader"></div>
+            <div id="result"></div>
+        </section>
+
+        <section class="attendance-dashboard pulse-col-5">
+            <h2>Event-wise Attendance</h2>
+
+            <div id="eventStats">
+
+                {% for event in event_stats %}
+
+                    <div class="event-attendance">
+
+                        <h4>{{ event.event_name }}</h4>
+
+                        <p>
+                            <span>{{ event.total_scanned }}</span>
+                            /
+                            <span>{{ event.total_registered }}</span>
+                            students scanned
+                        </p>
+
+                        <progress
+                            value="{{ event.total_scanned }}"
+                            max="{{ event.total_registered }}">
+                        </progress>
+
+                    </div>
+
+                {% else %}
+
+                    <p>No student registrations yet.</p>
+
+                {% endfor %}
+
+            </div>
+
+            <p class="refresh-info">
+                Attendance refreshes automatically every 10 seconds.
+            </p>
+        </section>
+    </div>
 
     <a href="{{ url_for('volunteer_logout') }}" class="logout">
         Logout
@@ -412,6 +397,6 @@
     startScanner();
 
 </script>
-
+{% include '_pulse_shell_end.html' %}
 </body>
 </html>

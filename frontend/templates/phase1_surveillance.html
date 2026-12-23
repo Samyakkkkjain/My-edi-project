@@ -3,46 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phase 1 AI Surveillance &amp; Attendance | VIT</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Phase 1 AI Surveillance &amp; Attendance | VIT Pune Pulse</title>
+    {% include '_pulse_head.html' %}
     <style>
-        .p1-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
+        .p1-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
         .p1-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-top: 12px; }
-        .p1-field label { display: block; font-size: 0.84rem; font-weight: 700; color: #0b2545; margin-bottom: 5px; }
+        .p1-field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
         .p1-field input, .p1-field select {
-            width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 0.9rem; box-sizing: border-box;
+            width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 0.88rem; box-sizing: border-box;
         }
-        .p1-alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; }
-        .p1-ok { background: #dcfce7; color: #166534; border-left: 4px solid #16a34a; }
-        .p1-err { background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; }
-        .p1-btn { padding: 10px 18px; border: 0; border-radius: 9px; background: linear-gradient(180deg, #2f6fad, #1d4e89); color: #fff; font-weight: 700; cursor: pointer; }
-        .p1-btn:hover { background: #0b2545; }
-        .p1-btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 0.79rem; font-weight: 700; border: 1px solid #c5d8ea; background: #eaf3fa; color: #0b2545; cursor: pointer; text-decoration: none; display: inline-block; margin: 2px 0; }
-        .p1-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.77rem; font-weight: 700; }
-        .p1-badge-warn { background: #fee2e2; color: #991b1b; }
-        .p1-badge-low { background: #fef3c7; color: #92400e; }
-        .p1-badge-ok { background: #dcfce7; color: #166534; }
+        .p1-alert { padding: 11px 15px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; border: 1px solid transparent; }
+        .p1-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
+        .p1-err { background: var(--crit-bg); color: var(--crit-ink); border-color: var(--crit-border); }
+        .p1-btn { padding: 10px 18px; border: 1px solid var(--cobalt); border-radius: 8px; background: var(--cobalt); color: #fff; font-weight: 600; cursor: pointer; }
+        .p1-btn:hover { background: var(--cobalt-hover); }
+        .p1-btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-secondary); cursor: pointer; text-decoration: none; display: inline-block; margin: 2px 0; }
         .p1-badge-muted { background: #e2e8f0; color: #334155; }
-        .p1-card-box { border: 1px solid #dce6f2; border-radius: 12px; padding: 14px; background: #f8fbff; }
-        .p1-modal { display: none; position: fixed; inset: 0; background: rgba(7,24,46,.72); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .p1-card-box { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface-subtle); }
+        .p1-modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.72); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
         .p1-modal.open { display: flex; }
-        .p1-modal-box { background: #fff; border-radius: 12px; max-width: 760px; width: 100%; padding: 16px; }
+        .p1-modal-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; max-width: 760px; width: 100%; padding: 16px; }
         .p1-modal-box img { width: 100%; height: auto; border-radius: 8px; }
     </style>
 </head>
 <body>
-    <div class="container dashboard-container">
-        <div class="dashboard-heading">
-            <p class="eyebrow">EDI FF No. 180 — Phase 1 Integrated Pipeline</p>
-            <h1>AI Security Surveillance &amp; Automated Attendance</h1>
-            <p>Shared pipeline (YOLOv8 Person &rarr; YuNet Face &rarr; Encrypted SFace Embeddings) producing <strong>Unknown or Unregistered</strong> human-review alerts and <strong>Rule-Based Attendance</strong>.</p>
-        </div>
+    {% set pulse_title = 'Phase 1 Security Surveillance & Attendance' %}
+    {% set pulse_subtitle = 'YOLOv8 + YuNet + Encrypted SFace Pipeline · FF No. 180' %}
+    {% set pulse_primary_href = url_for('phase1_bp.export_phase1_pdf') %}
+    {% set pulse_primary_label = 'Phase 1 PDF Report' %}
+    {% set pulse_primary_icon = 'picture_as_pdf' %}
+    {% include '_pulse_shell_start.html' %}
 
-        <div class="dashboard-actions page-actions">
+    <div class="container dashboard-container">
+        <div class="dashboard-actions page-actions" style="margin-top: 0;">
             <a class="action-link" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
             <a class="action-link" href="{{ url_for('crowd_dashboard') }}">AI Crowd Monitoring</a>
-            <a class="action-link" href="{{ url_for('phase1_bp.phase1_enrolment') }}">Consent &amp; Enrolment ({{ enrolled_count }})</a>
-            <a class="action-link action-link-primary" href="{{ url_for('phase1_bp.export_phase1_pdf') }}">Download Phase 1 PDF Report</a>
+            <a class="action-link action-link-primary" href="{{ url_for('phase1_bp.phase1_enrolment') }}">Consent &amp; Enrolment ({{ enrolled_count }})</a>
+            <a class="action-link" href="{{ url_for('phase1_bp.export_phase1_pdf') }}">Download Phase 1 PDF Report</a>
         </div>
 
         {% if message %}<div class="p1-alert p1-ok">{{ message }}</div>{% endif %}
@@ -364,5 +361,6 @@
         }, 1200);
         {% endif %}
     </script>
+    {% include '_pulse_shell_end.html' %}
 </body>
 </html>

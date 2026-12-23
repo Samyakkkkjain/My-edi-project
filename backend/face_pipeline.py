@@ -1,5 +1,6 @@
 """Shared Phase 1 pipeline: YOLOv8 person detection -> YuNet face detection -> SFace recognition."""
 
+import math
 import threading
 import uuid
 from collections import defaultdict
@@ -112,6 +113,74 @@ def extract_best_face_embedding(image_bgr: np.ndarray) -> Optional[np.ndarray]:
     if float(best_face[2]) < 24 or float(best_face[3]) < 24:
         return None
     return _extract_feature(image_bgr, best_face)
+
+
+def estimate_face_pose(image_bgr: np.ndarray, face_row: np.ndarray) -> Dict[str, Any]:
+    """Estimate head pose ('center', 'left', 'right', 'up', 'down', 'adjust') from YuNet 5 landmarks."""
+    ih, iw = image_bgr.shape[:2]
+    fx, fy, fw, fh = [float(v) for v in face_row[:4]]
+    rx, ry = float(face_row[4]), float(face_row[5])
+    lx, ly = float(face_row[6]), float(face_row[7])
+    nx, ny = float(face_row[8]), float(face_row[9])
+    mrx, mry = float(face_row[10]), float(face_row[11])
+    mlx, mly = float(face_row[12]), float(face_row[13])
+
+    eye_dist = max(math.hypot(lx - rx, ly - ry), 1.0)
+    eye_mid_x = (rx + lx) / 2.0
+    eye_mid_y = (ry + ly) / 2.0
+    mouth_mid_y = (mry + mly) / 2.0
+    vert_span = max(mouth_mid_y - eye_mid_y, 1.0)
+
+    yaw = (nx - eye_mid_x) / eye_dist
+    pitch = (ny - eye_mid_y) / vert_span
+
+    fcx = fx + fw / 2.0
+    fcy = fy + fh / 2.0
+    in_oval = (
+        abs(fcx - iw / 2.0) <= iw * 0.25
+        and abs(fcy - ih / 2.0) <= ih * 0.26
+        and fh >= ih * 0.16
+        and fh <= ih * 0.85
+    )
+
+    if not in_oval:
+        pose = "position"
+    elif yaw <= -0.13:
+        pose = "left"
+    elif yaw >= 0.13:
+        pose = "right"
+    elif pitch <= 0.41:
+        pose = "up"
+    elif pitch >= 0.63:
+        pose = "down"
+    else:
+        pose = "center"
+
+    return {
+        "pose": pose,
+        "yaw": round(yaw, 3),
+        "pitch": round(pitch, 3),
+        "in_oval": in_oval,
+        "score": round(float(face_row[-1]), 3),
+        "bbox": (int(fx), int(fy), int(fw), int(fh)),
+    }
+
+
+def extract_face_embedding_with_pose(
+    image_bgr: np.ndarray,
+) -> Tuple[Optional[np.ndarray], Optional[Dict[str, Any]]]:
+    """Extract SFace 128-D embedding along with YuNet landmark pose metadata."""
+    faces = _detect_faces(image_bgr)
+    if len(faces) == 0:
+        return None, None
+    best_face = max(faces, key=lambda f: float(f[2] * f[3] * f[-1]))
+    if float(best_face[2]) < 24 or float(best_face[3]) < 24:
+        return None, None
+    if not _is_good_face_quality(image_bgr, best_face, min_size=24):
+        return None, None
+    vec = _extract_feature(image_bgr, best_face)
+    pose_info = estimate_face_pose(image_bgr, best_face)
+    return vec, pose_info
 
 
 def match_face_embedding(

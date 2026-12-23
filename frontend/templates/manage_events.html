@@ -5,12 +5,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Events</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Manage Events | VIT Pune Pulse</title>
+    {% include '_pulse_head.html' %}
 </head>
 <body>
+    {% set pulse_title = 'Manage Campus Events' %}
+    {% set pulse_subtitle = 'Control Registration Windows, Capacities & Event Status' %}
+    {% set pulse_primary_href = url_for('create_event') %}
+    {% set pulse_primary_label = 'Create Event' %}
+    {% set pulse_primary_icon = 'add_circle' %}
+    {% include '_pulse_shell_start.html' %}
 
-    <div class="container">
+    <div class="container dashboard-container">
         <h1>Manage Events</h1>
         <p>View and manage all college events.</p>
 
@@ -37,9 +43,9 @@
 
                 <td>
                     {% if event['is_open'] == 1 %}
-                        Open
+                        <span class="status-pill status-ok">Open</span>
                     {% else %}
-                        Closed
+                        <span class="status-pill status-crit">Closed</span>
                     {% endif %}
                 </td>
 
@@ -63,6 +69,6 @@
         <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
 
     </div>
-
+    {% include '_pulse_shell_end.html' %}
 </body>
 </html>

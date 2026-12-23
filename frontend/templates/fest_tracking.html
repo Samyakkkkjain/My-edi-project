@@ -3,49 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fest Registered vs. Unregistered Entry | VIT</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Fest Registered vs. Unregistered Entry | VIT Pune Pulse</title>
+    {% include '_pulse_head.html' %}
     <style>
-        .ft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
-        .ft-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-top: 12px; }
+        .ft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+        .ft-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-top: 12px; }
         .ft-snap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 14px; }
         .ft-snap-card {
-            border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #fff;
-            box-shadow: 0 3px 10px rgba(11, 37, 69, 0.06);
+            border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface);
         }
         .ft-snap-card img { width: 100%; height: 180px; object-fit: cover; display: block; cursor: pointer; background: #0f172a; }
         .ft-snap-body { padding: 12px; font-size: 0.85rem; }
-        .ft-field label { display: block; font-size: 0.84rem; font-weight: 700; color: #0b2545; margin-bottom: 5px; }
+        .ft-field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
         .ft-field input, .ft-field select {
-            width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 0.9rem; box-sizing: border-box;
+            width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 0.88rem; box-sizing: border-box;
         }
-        .ft-alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; }
-        .ft-ok { background: #dcfce7; color: #166534; border-left: 4px solid #16a34a; }
-        .ft-err { background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; }
-        .ft-btn { padding: 10px 18px; border: 0; border-radius: 9px; background: linear-gradient(180deg, #2f6fad, #1d4e89); color: #fff; font-weight: 700; cursor: pointer; }
-        .ft-btn:hover { background: #0b2545; }
-        .ft-btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; border: 1px solid #c5d8ea; background: #eaf3fa; color: #0b2545; cursor: pointer; text-decoration: none; display: inline-block; margin: 2px 0; }
-        .ft-btn-danger { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-        .ft-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
-        .ft-badge-Registered { background: #dcfce7; color: #166534; }
-        .ft-badge-Unregistered { background: #fee2e2; color: #991b1b; }
-        .ft-badge-Low-Confidence { background: #fef3c7; color: #92400e; }
-        .ft-card-box { border: 1px solid #dce6f2; border-radius: 12px; padding: 14px; background: #f8fbff; }
-        .ft-modal { display: none; position: fixed; inset: 0; background: rgba(7,24,46,.72); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .ft-alert { padding: 11px 15px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; border: 1px solid transparent; }
+        .ft-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
+        .ft-err { background: var(--crit-bg); color: var(--crit-ink); border-color: var(--crit-border); }
+        .ft-btn { padding: 10px 18px; border: 1px solid var(--cobalt); border-radius: 8px; background: var(--cobalt); color: #fff; font-weight: 600; cursor: pointer; }
+        .ft-btn:hover { background: var(--cobalt-hover); }
+        .ft-btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-secondary); cursor: pointer; text-decoration: none; display: inline-block; margin: 2px 0; }
+        .ft-btn-danger { background: var(--crit-bg); border-color: var(--crit-border); color: var(--crit-ink); }
+        .ft-card-box { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface-subtle); }
+        .ft-modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.72); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
         .ft-modal.open { display: flex; }
-        .ft-modal-box { background: #fff; border-radius: 12px; max-width: 800px; width: 100%; padding: 16px; }
+        .ft-modal-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; max-width: 800px; width: 100%; padding: 16px; }
         .ft-modal-box img { width: 100%; height: auto; border-radius: 8px; }
     </style>
 </head>
 <body>
-    <div class="container dashboard-container">
-        <div class="dashboard-heading">
-            <p class="eyebrow">AI Crowd Monitoring &mdash; Fest Entry Module</p>
-            <h1>Fest Registered vs. Unregistered People Tracking</h1>
-            <p>Track how many event-registered students entered vs. unregistered visitors, and permanently retain timestamped &amp; location-tagged snapshots of unknown and low-confidence people for multi-day admin review.</p>
-        </div>
+    {% set pulse_title = 'Fest Registered vs. Unregistered Entry' %}
+    {% set pulse_subtitle = 'Persistent Multi-Day Entry Logs & Unknown Snapshots · Vishwakarandak' %}
+    {% set pulse_primary_href = url_for('fest_bp.export_fest_pdf') ~ (('?' ~ query_str) if query_str else '') %}
+    {% set pulse_primary_label = 'Fest Entry PDF' %}
+    {% set pulse_primary_icon = 'picture_as_pdf' %}
+    {% include '_pulse_shell_start.html' %}
 
-        <div class="dashboard-actions page-actions">
+    <div class="container dashboard-container">
+        <div class="dashboard-actions page-actions" style="margin-top: 0;">
             <a class="action-link" href="{{ url_for('crowd_dashboard') }}">Back to AI Crowd Monitoring</a>
             <a class="action-link" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
             <a class="action-link action-link-primary" href="{{ url_for('fest_bp.export_fest_pdf') }}{% if query_str %}?{{ query_str }}{% endif %}">
@@ -361,5 +357,6 @@
         }, 1200);
         {% endif %}
     </script>
+    {% include '_pulse_shell_end.html' %}
 </body>
 </html>

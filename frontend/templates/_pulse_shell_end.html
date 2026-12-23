@@ -1,0 +1,14 @@
+        </div><!-- /.pulse-content -->
+    </div><!-- /.pulse-main -->
+</div><!-- /.pulse-shell -->
+
+<div class="pulse-mobile-dock">
+    <a class="pulse-dock-secondary" href="{{ url_for('index') }}">
+        <span class="material-symbols-outlined">how_to_reg</span>
+        <span>Register</span>
+    </a>
+    <a class="pulse-dock-primary" href="{{ pulse_primary_href|default(url_for('crowd_dashboard')) }}">
+        <span class="material-symbols-outlined">{{ pulse_primary_icon|default('monitoring') }}</span>
+        <span>{{ pulse_primary_label|default('AI Crowd') }}</span>
+    </a>
+</div>

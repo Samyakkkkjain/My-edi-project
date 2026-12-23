@@ -4,10 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Volunteer Login</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Volunteer Login | VIT Pune Pulse</title>
+    {% include '_pulse_head.html' %}
 </head>
 <body>
+    {% set pulse_title = 'Volunteer Login' %}
+    {% set pulse_subtitle = 'QR Gate Check-In Access · Vishwakarandak Ops' %}
+    {% set pulse_primary_href = url_for('index') %}
+    {% set pulse_primary_label = 'Student Portal' %}
+    {% set pulse_primary_icon = 'how_to_reg' %}
+    {% include '_pulse_shell_start.html' %}
 
     <main class="page">
 
@@ -60,6 +66,6 @@
         </p>
 
     </main>
-
+    {% include '_pulse_shell_end.html' %}
 </body>
 </html>

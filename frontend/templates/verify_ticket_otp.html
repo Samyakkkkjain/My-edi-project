@@ -4,10 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify OTP - My Registrations</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Verify OTP - My Registrations | VIT Pune Pulse</title>
+    {% include '_pulse_head.html' %}
 </head>
 <body>
+    {% set pulse_title = 'Verify Ticket OTP' %}
+    {% set pulse_subtitle = 'Student Ticket Access Verification · VIT Pune Pulse' %}
+    {% set pulse_primary_href = url_for('index') %}
+    {% set pulse_primary_label = 'Register Event' %}
+    {% set pulse_primary_icon = 'how_to_reg' %}
+    {% include '_pulse_shell_start.html' %}
 
     <main class="container">
         <h1>Verify Your Email</h1>
@@ -41,7 +47,7 @@
             <a href="{{ url_for('my_registrations') }}">Back</a>
         </p>
     </main>
-
+    {% include '_pulse_shell_end.html' %}
 </body>
 </html>
 
